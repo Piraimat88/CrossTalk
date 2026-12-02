@@ -23,7 +23,7 @@ SENTENCE_WORDS_MIN_HITS = 2
 
 
 # Characters that are rarely found in file names. should raise suspicion if they are present.
-UNUSUAL_CHARACTERS = {"!", "@", "#", "$", "%", "^", "&", "*", "(", ")", "+", "=", "{", "}", "[", "]", "|", "\\", ":", ";", "\"", "'", "<", ">", ",", ".", "?", "/"}
+UNUSUAL_CHARACTERS = {" ", "!", "@", "#", "$", "%", "^", "&", "*", "(", ")", "+", "=", "{", "}", "[", "]", "|", ":", ";", "\"", "'", "<", ">", ",", "?"}
 
 
 # How many points each rule adds to the score. The higher the score, the more likely the file is a canary.
@@ -33,6 +33,9 @@ POINTS = {
     "length": 1,
     "unusual_characters": 2,
 }
+
+# A name is flagged when its score is over this number. This is the threshold for considering a file name suspicious.
+FLAG_THRESHOLD = 3
 
 #main functionality
 def score_filename(name):
