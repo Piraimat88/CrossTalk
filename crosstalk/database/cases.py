@@ -6,7 +6,7 @@
 
 import json
 
-from .accessEvents import _to_utc_text
+from .access_events import _to_utc_text
 
 # The status a case can move to from each status. Confirmed and dismissed
 # cases are final. The database enforces the same rule (trg_cases_status_flow).
