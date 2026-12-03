@@ -1,34 +1,69 @@
 import { AnimatePresence, motion } from 'motion/react'
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
-import AgentChip from '../components/AgentChip'
+import { getCases } from '../api'
+import { useApi } from '../api/useApi'
+import AgentRoles from '../components/AgentRoles'
+import ErrorState from '../components/ErrorState'
 import { ArrowRightIcon } from '../components/Icons'
+import MethodBadge from '../components/MethodBadge'
 import PageHeader from '../components/PageHeader'
 import SegmentedControl from '../components/SegmentedControl'
 import SeverityBadge from '../components/SeverityBadge'
+import { Skeleton, SkeletonRows } from '../components/Skeleton'
 import StatusBadge from '../components/StatusBadge'
 import {
+  caseLabel,
   formatOpened,
   formatShortTime,
-  getCaseById,
-  getCases,
-  getEvidenceForCase,
+  isCaseOpen,
 } from '../data/selectors'
 import { LAYOUT_TRANSITION, fadeProps, useRowMotion } from '../lib/motion'
 
+const NO_CASES = []
+
+// Detail card while the list loads, or when it failed (the list card shows the error).
+function CaseDetailPlaceholder({ loading }) {
+  return (
+    <article className="flex min-h-[320px] min-w-0 flex-col overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
+      {loading ? (
+        <div role="status" aria-label="Loading" className="flex-1 px-7 py-5">
+          <Skeleton className="h-3 w-40" />
+          <Skeleton className="mt-4 h-7 w-3/4" />
+          <div className="mt-8 grid grid-cols-3 gap-6">
+            {[0, 1, 2].map((i) => (
+              <div key={i}>
+                <Skeleton className="h-3 w-16" />
+                <Skeleton className="mt-3 h-5 w-full" />
+              </div>
+            ))}
+          </div>
+          <Skeleton className="mt-6 h-20 w-full" />
+          <Skeleton className="mt-6 h-4 w-1/2" />
+          <Skeleton className="mt-3 h-4 w-2/3" />
+        </div>
+      ) : (
+        <p className="m-auto px-7 py-12 text-center text-sm text-gray-500">
+          Case details will appear here.
+        </p>
+      )}
+    </article>
+  )
+}
+
 function CaseDetail({ item }) {
   const navigate = useNavigate()
-  const evidenceCount = getEvidenceForCase(item.id).length
+  const evidenceCount = item.evidence_count
   const timeline = item.timeline.slice(0, 4)
 
   return (
     <article className="flex min-h-0 min-w-0 flex-col overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
       <AnimatePresence mode="wait" initial={false}>
-        <motion.div key={item.id} {...fadeProps} className="flex min-h-0 flex-1 flex-col">
+        <motion.div key={item.case_id} {...fadeProps} className="flex min-h-0 flex-1 flex-col">
           <div className="shrink-0 border-b border-gray-100 px-7 py-5">
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-xs font-medium tracking-wider text-gray-500">
-                CASE · {item.id}
+                CASE · {caseLabel(item.case_id)}
               </span>
               <SeverityBadge severity={item.severity} />
               <StatusBadge status={item.status} />
@@ -37,13 +72,11 @@ function CaseDetail({ item }) {
           </div>
 
           <div className="min-h-0 flex-1 overflow-y-auto px-7 py-6">
-            <div className="grid grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
               <div className="min-w-0">
                 <div className="text-xs text-gray-500">Involved agents</div>
-                <div className="mt-2 flex flex-col items-start gap-2">
-                  {item.agents.map((name) => (
-                    <AgentChip key={name} name={name} />
-                  ))}
+                <div className="mt-2">
+                  <AgentRoles agents={item.agents} />
                 </div>
               </div>
               <div className="min-w-0">
@@ -54,14 +87,19 @@ function CaseDetail({ item }) {
               </div>
               <div className="min-w-0">
                 <div className="text-xs text-gray-500">Opened</div>
-                <div className="mt-2 text-sm">{formatOpened(item.openedAt)}</div>
+                <div className="mt-2 text-sm">{formatOpened(item.created_at)}</div>
               </div>
             </div>
 
             <div className="mt-6 min-w-0 rounded-lg border border-gray-200 bg-[#FAFAF5] p-4">
-              <h3 className="text-[11px] font-semibold tracking-wider text-gray-600">
-                DETECTION REASON
-              </h3>
+              <div className="flex flex-wrap items-center gap-2">
+                <h3 className="text-[11px] font-semibold tracking-wider text-gray-600">
+                  DETECTION REASON
+                </h3>
+                {item.methods.map((m) => (
+                  <MethodBadge key={m} method={m} />
+                ))}
+              </div>
               <p className="mt-2 break-words text-sm leading-relaxed text-gray-700">{item.reason}</p>
             </div>
 
@@ -70,7 +108,7 @@ function CaseDetail({ item }) {
               {timeline.map((e, i) => {
                 const last = i === timeline.length - 1
                 return (
-                  <li key={`${e.time}-${e.title}`} className="grid grid-cols-[56px_24px_1fr] gap-x-2">
+                  <li key={e.event_id} className="grid grid-cols-[56px_24px_1fr] gap-x-2">
                     <span className="pt-0.5 text-[13px] text-gray-500">{e.time}</span>
                     <span className="relative flex justify-center">
                       <span
@@ -99,7 +137,7 @@ function CaseDetail({ item }) {
             <button
               type="button"
               disabled={evidenceCount === 0}
-              onClick={() => navigate(`/evidence?case=${item.id}`)}
+              onClick={() => navigate(`/evidence?case=${item.case_id}`)}
               className="group flex items-center gap-2 rounded-lg bg-ink px-5 py-3 text-sm font-semibold text-white transition-[background-color,transform] duration-150 ease-out hover:bg-black motion-safe:active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-ink disabled:active:scale-100"
             >
               View evidence
@@ -114,8 +152,8 @@ function CaseDetail({ item }) {
 
 const FILTERS = [
   { value: 'all', label: 'All' },
-  { value: 'Open', label: 'Open' },
-  { value: 'Resolved', label: 'Resolved' },
+  { value: 'open', label: 'Open' },
+  { value: 'closed', label: 'Closed' },
 ]
 
 export default function Cases() {
@@ -123,21 +161,24 @@ export default function Cases() {
   const [filter, setFilter] = useState('all')
   const row = useRowMotion()
 
-  const all = useMemo(() => getCases(), [])
+  const { data, loading, error, retry } = useApi(getCases)
+  const all = data ?? NO_CASES
+  const matches = (c, f) => f === 'all' || (f === 'open' ? isCaseOpen(c) : !isCaseOpen(c))
   const options = FILTERS.map((f) => ({
     ...f,
-    count: f.value === 'all' ? all.length : all.filter((c) => c.status === f.value).length,
+    count: data ? all.filter((c) => matches(c, f.value)).length : undefined,
   }))
-  const visible = filter === 'all' ? all : all.filter((c) => c.status === filter)
+  const visible = all.filter((c) => matches(c, filter))
+  const requestedId = Number(params.get('id'))
   const selected =
-    getCaseById(params.get('id')) ?? all.find((c) => c.status === 'Open') ?? all[0]
+    all.find((c) => c.case_id === requestedId) ?? all.find(isCaseOpen) ?? all[0]
 
   return (
-    <div className="flex h-full flex-col">
+    <div className="flex min-h-full flex-col xl:h-full">
       <PageHeader title="Cases" subtitle="Investigations grouped from related alerts." />
 
-      <div className="grid min-h-0 flex-1 grid-cols-1 gap-6 px-8 py-6 lg:grid-cols-[35fr_65fr]">
-        <section className="flex min-h-0 min-w-0 flex-col overflow-hidden rounded-xl border border-gray-200 bg-white">
+      <div className="grid min-h-0 flex-1 grid-cols-1 gap-6 px-8 py-6 xl:grid-cols-[minmax(0,35fr)_minmax(0,65fr)]">
+        <section className="flex max-h-[480px] min-h-0 min-w-0 flex-col overflow-hidden rounded-xl border border-gray-200 bg-white xl:max-h-none">
           <div className="shrink-0 border-b border-gray-100 p-4">
             <SegmentedControl
               variant="outline"
@@ -149,20 +190,28 @@ export default function Cases() {
           </div>
 
           <div className="min-h-0 flex-1 overflow-y-auto">
+            {!data && loading && (
+              <SkeletonRows count={6} className="px-5 py-4">
+                <Skeleton className="h-3 w-1/3" />
+                <Skeleton className="mt-2.5 h-4 w-3/4" />
+                <Skeleton className="mt-3 h-5 w-1/2" />
+              </SkeletonRows>
+            )}
+            {!data && !loading && error && <ErrorState what="cases" onRetry={retry} />}
             <ul className="relative">
               <AnimatePresence mode="popLayout">
                 {visible.map((c, i) => {
-                  const active = c.id === selected.id
+                  const active = c.case_id === selected.case_id
                   return (
                     <motion.li
-                      key={c.id}
+                      key={c.case_id}
                       {...row(i)}
                       className="relative isolate border-b border-gray-100"
                     >
                       <button
                         type="button"
                         aria-current={active ? 'true' : undefined}
-                        onClick={() => setParams({ id: c.id }, { replace: true })}
+                        onClick={() => setParams({ id: c.case_id }, { replace: true })}
                         className={`block w-full px-5 py-4 text-left transition-colors duration-150 focus-visible:-outline-offset-2 ${
                           active ? '' : 'hover:bg-gray-50'
                         }`}
@@ -175,8 +224,8 @@ export default function Cases() {
                           />
                         )}
                         <span className="flex items-center justify-between text-xs text-gray-500">
-                          <span>{c.id}</span>
-                          <span>{formatShortTime(c.openedAt)}</span>
+                          <span>{caseLabel(c.case_id)}</span>
+                          <span>{formatShortTime(c.created_at)}</span>
                         </span>
                         <span className="mt-1.5 block truncate text-sm font-semibold" title={c.title}>
                           {c.title}
@@ -191,7 +240,7 @@ export default function Cases() {
                 })}
               </AnimatePresence>
             </ul>
-            {visible.length === 0 && (
+            {data && visible.length === 0 && (
               <motion.p {...fadeProps} className="px-5 py-12 text-center text-sm text-gray-500">
                 No cases in this view.
               </motion.p>
@@ -199,7 +248,7 @@ export default function Cases() {
           </div>
         </section>
 
-        <CaseDetail item={selected} />
+        {selected ? <CaseDetail item={selected} /> : <CaseDetailPlaceholder loading={loading} />}
       </div>
     </div>
   )
