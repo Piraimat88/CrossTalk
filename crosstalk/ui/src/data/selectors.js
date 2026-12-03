@@ -94,8 +94,8 @@ function buildAlert(d) {
     // case_agents of the linked case, limited to the agents of this detection's events
     roles: agentsForCase(d.case_id).filter((a) => names.includes(a.name)),
     file,
-    severity: relatedCase.severity,
-    case: relatedCase,
+    severity: relatedCase?.severity ?? null,
+    case: relatedCase ?? null,
     summary: d.details.summary,
   }
 }
@@ -107,7 +107,7 @@ function buildCase(c) {
     .sort((a, b) => a.occurred_at.localeCompare(b.occurred_at))
   const timeline = events.slice(0, 4).map((e) => ({
     event_id: e.event_id,
-    time: formatShortTime(e.occurred_at),
+    time: e.occurred_at,
     title: `${ACTION_VERBS[e.action]} ${fileName(e.path_at_event)}`,
     agent: agentById(e.agent_id).name,
   }))
@@ -139,9 +139,10 @@ export const getAlerts = () => detections.map(buildAlert).sort(byNewest('detecte
 export const getAlertById = (id) => getAlerts().find((a) => a.detection_id === Number(id))
 
 // Detections whose case has not been dismissed.
-// Allowlisted detections are not alerts.
-export const getOpenAlerts = () =>
-  getAlerts().filter((a) => a.allowlisted_by == null && a.case.status !== 'dismissed')
+// A detection is an open alert unless it is allowlisted or its case (if any) is dismissed.
+export const isAlertOpen = (a) => a.allowlisted_by == null && a.case?.status !== 'dismissed'
+
+export const getOpenAlerts = () => getAlerts().filter(isAlertOpen)
 
 export const getAgentsInvolved = (list = getAlerts()) => new Set(list.flatMap((a) => a.agents)).size
 
