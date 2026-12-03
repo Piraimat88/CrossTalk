@@ -23,3 +23,10 @@ python -m ruff check .
 ## Contributing
 Work on a branch and open a pull request into main.
 CI must pass before a pull request can be merged.
+
+## Demo data
+Fills the database with made-up agents, events and cases for the UI and API:
+```bash
+python -m crosstalk.database.seed_demo            # empty database only
+python -m crosstalk.database.seed_demo --reset    # delete the database and refill it
+```
