@@ -23,7 +23,7 @@ from datetime import UTC, datetime, timedelta
 
 from .access_events import _to_utc_text, record_events
 from .cases import open_case, set_status
-from .db import DB_PATH, PROJECT_ROOT, connect, init_db
+from .db import PROJECT_ROOT, connect, db_path, init_db
 
 # The demo files live under this folder. It is in .gitignore and never read.
 SHARED = PROJECT_ROOT / "shared_storage"
@@ -42,8 +42,9 @@ AGENT_ROLES = {
 # Deletes the database file and the extra files SQLite keeps beside it,
 # and everything in data/evidence/ (except .gitkeep).
 def reset_database():
+    database = db_path()
     for suffix in ("", "-wal", "-shm"):
-        path = DB_PATH.with_name(DB_PATH.name + suffix)
+        path = database.with_name(database.name + suffix)
         if path.exists():
             path.unlink()
             print("Deleted", path)
