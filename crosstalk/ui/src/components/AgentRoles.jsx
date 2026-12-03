@@ -2,7 +2,7 @@ import { roleLabel } from '../data/selectors'
 import { ArrowRightIcon } from './Icons'
 
 // Agents with their case_agents role, e.g. "agent-a Wrote -> agent-b Read".
-// `agents` must be ordered writer -> reader -> accessor (see selectors.js).
+// `agents` must be ordered writer -> reader -> other (see selectors.js).
 export default function AgentRoles({ agents }) {
   return (
     <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-2">

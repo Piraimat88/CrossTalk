@@ -28,5 +28,10 @@ CI must pass before a pull request can be merged.
 Fills the database with made-up agents, events and cases for the UI and API:
 ```bash
 python -m crosstalk.database.seed_demo            # empty database only
-python -m crosstalk.database.seed_demo --reset    # delete the database and refill it
+python -m crosstalk.database.seed_demo --reset    # delete the database and data/evidence/, then refill
+```
+
+The UI's mock data is generated from that database. After reseeding, regenerate it with:
+```bash
+python scripts/gen_mock_data.py                   # rewrites crosstalk/ui/src/data/mockData.js
 ```

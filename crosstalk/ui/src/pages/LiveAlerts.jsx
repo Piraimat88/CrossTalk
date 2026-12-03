@@ -12,6 +12,7 @@ import SegmentedControl from '../components/SegmentedControl'
 import SeverityBadge from '../components/SeverityBadge'
 import { Skeleton, SkeletonRows, StatCardSkeleton } from '../components/Skeleton'
 import StatCard from '../components/StatCard'
+import StatusBadge from '../components/StatusBadge'
 import {
   alertLabel,
   caseLabel,
@@ -28,6 +29,7 @@ const FILTERS = [
   { value: 'all', label: 'All' },
   { value: 'critical', label: 'Critical' },
   { value: 'high', label: 'High' },
+  { value: 'medium', label: 'Medium' },
   { value: 'low', label: 'Low' },
 ]
 
@@ -135,7 +137,7 @@ function AlertDetail({ alert }) {
               </Field>
               <Field label="Detected">{formatDetected(alert.detected_at)}</Field>
               <Field label="Case">
-                {caseLabel(alert.case_id)} · {alert.case.status}
+                {caseLabel(alert.case_id)} · <StatusBadge status={alert.case.status} />
               </Field>
             </dl>
 
