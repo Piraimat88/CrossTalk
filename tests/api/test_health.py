@@ -1,25 +1,9 @@
 import sqlite3
 
 import pytest
-from fastapi.testclient import TestClient
 
 from crosstalk.api.db import connect_readonly, get_db
-from crosstalk.api.main import app
-from crosstalk.database import connect, db_path, init_db
-
-
-# A new database in a temporary folder, used instead of data/db/crossTalk.db.
-@pytest.fixture
-def temp_db(tmp_path, monkeypatch):
-    path = tmp_path / "test.db"
-    monkeypatch.setenv("CROSSTALK_DB_PATH", str(path))
-    init_db()
-    return path
-
-
-@pytest.fixture
-def client(temp_db):
-    return TestClient(app)
+from crosstalk.database import connect, db_path
 
 
 def test_db_path_reads_environment(temp_db):
