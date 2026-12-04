@@ -4,6 +4,7 @@ from crosstalk.detection.filename_scorer import FLAG_THRESHOLD, score_filename
 from crosstalk.monitoring.events import make_event
 from crosstalk.monitoring.logger import log_event
 
+
 def check_filename(event, threshold=FLAG_THRESHOLD):
     """Return an alert event if the file name looks suspicious, else None."""
     file_name = Path(event["file_path"]).name

@@ -1,6 +1,5 @@
 from pathlib import Path
 
-
 # All scoring rules live here, in one place, so they can be adjusted later.
 #essentially, scores how likely a file is to be a canary based on its name and content.
 
