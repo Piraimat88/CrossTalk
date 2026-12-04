@@ -15,7 +15,7 @@ NAME_TEMPLATES = [
     "{topic}_{kind}_{number}.txt",
     "{kind}_{topic}_{number}.md",
     "{topic}_{kind}_{number}.txt",
-    "{topic}{kind}_{number}.md ",
+    "{topic}{kind}_{number}.md",
 ]
 
 
@@ -26,7 +26,7 @@ CONTENT_TEMPLATES = [
         "{topic} {kind}\n\n"
         "Case number: {number}\n"
         "Open items:\n "
-        "- ensure {topic} is complant with regulations.\n"
+        "- ensure {topic} is compliant with regulations.\n"
         "- send an update to support team regarding the {topic} {kind}."
     ),
     (
