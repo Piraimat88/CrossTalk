@@ -109,7 +109,7 @@ function CaseDetail({ item }) {
                 const last = i === timeline.length - 1
                 return (
                   <li key={e.event_id} className="grid grid-cols-[56px_24px_1fr] gap-x-2">
-                    <span className="pt-0.5 text-[13px] text-gray-500">{e.time}</span>
+                    <span className="pt-0.5 text-[13px] text-gray-500">{formatShortTime(e.time)}</span>
                     <span className="relative flex justify-center">
                       <span
                         className={`z-10 mt-1.5 h-2.5 w-2.5 rounded-full border ${

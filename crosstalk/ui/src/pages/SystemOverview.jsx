@@ -50,6 +50,9 @@ export default function SystemOverview() {
             <Panel title="Latest alerts" to="/alerts">
               {data ? (
                 <ul className="divide-y divide-gray-100">
+                  {data.latestAlerts.length === 0 && (
+                    <li className="px-5 py-10 text-center text-sm text-gray-500">No alerts yet</li>
+                  )}
                   {data.latestAlerts.map((a, i) => (
                     <motion.li key={a.detection_id} {...item(after + i)}>
                       <Link
@@ -81,6 +84,9 @@ export default function SystemOverview() {
             <Panel title="Open cases" to="/cases">
               {data ? (
                 <ul className="divide-y divide-gray-100">
+                  {data.openCases.length === 0 && (
+                    <li className="px-5 py-10 text-center text-sm text-gray-500">No open cases</li>
+                  )}
                   {data.openCases.map((c, i) => (
                     <motion.li key={c.case_id} {...item(after + i)}>
                       <Link
@@ -113,6 +119,9 @@ export default function SystemOverview() {
           >
             {data ? (
               <ul className="divide-y divide-gray-100">
+                {data.agents.length === 0 && (
+                  <li className="px-5 py-10 text-center text-sm text-gray-500">No agents seen yet</li>
+                )}
                 {data.agents.map((a, i) => (
                   <motion.li
                     key={a.agent_id}

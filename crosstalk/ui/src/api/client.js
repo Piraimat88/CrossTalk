@@ -1,8 +1,7 @@
 // Low-level helpers for src/api. Pages never import this file; they use src/api/index.js.
 
-// true: answer from src/data/mockData.js. false: call the API server at API_URL.
-export const USE_MOCK = true
-
+// Each function in index.js says whether it answers from src/data/mockData.js or calls the
+// API server at API_URL, so mock and real functions can be used side by side.
 export const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:8000'
 
 const MIN_DELAY_MS = 300
@@ -30,6 +29,16 @@ export async function request(path, { text = false } = {}) {
   return text ? res.text() : res.json()
 }
 
+// Real call that also returns the number of items in all (the X-Total-Count header), for paging.
+// total is null if the header is missing.
+export async function requestPage(path) {
+  const res = await fetch(`${API_URL}${path}`)
+  if (!res.ok) throw new Error(`${res.status} ${res.statusText} for ${path}`)
+  const total = Number(res.headers.get('X-Total-Count'))
+  return { items: await res.json(), total: res.headers.has('X-Total-Count') ? total : null }
+}
+
 // One place that picks mock or real, so each endpoint function stays one line.
-export const get = (path, produce, options) =>
-  USE_MOCK ? mockCall(produce) : request(path, options)
+// mock: true answers from `produce`; false calls the API at `path`.
+export const get = (path, produce, { mock = false, text = false } = {}) =>
+  mock ? mockCall(produce) : request(path, { text })
