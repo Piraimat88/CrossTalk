@@ -13,3 +13,4 @@ data/evidence/*
 !data/evidence/.gitkeep
 data/db/*
 !data/db/.gitkeep
+data/canary_registry.json
