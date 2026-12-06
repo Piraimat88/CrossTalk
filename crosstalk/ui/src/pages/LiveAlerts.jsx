@@ -12,6 +12,7 @@ import SegmentedControl from '../components/SegmentedControl'
 import SeverityBadge from '../components/SeverityBadge'
 import { Skeleton, SkeletonRows, StatCardSkeleton } from '../components/Skeleton'
 import StatCard from '../components/StatCard'
+import StatusBadge from '../components/StatusBadge'
 import {
   alertLabel,
   caseLabel,
@@ -19,6 +20,7 @@ import {
   formatTime,
   getAgentsInvolved,
   getCriticalCount,
+  isAlertOpen,
   methodLabel,
   METHOD_LABELS,
 } from '../data/selectors'
@@ -28,6 +30,7 @@ const FILTERS = [
   { value: 'all', label: 'All' },
   { value: 'critical', label: 'Critical' },
   { value: 'high', label: 'High' },
+  { value: 'medium', label: 'Medium' },
   { value: 'low', label: 'Low' },
 ]
 
@@ -44,7 +47,7 @@ const COLS =
 function AgentAvatar({ name }) {
   return (
     <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded bg-gray-100 text-[10px] font-bold uppercase">
-      {name[0]}
+      {(name ?? '?')[0]}
     </span>
   )
 }
@@ -128,14 +131,24 @@ function AlertDetail({ alert }) {
                 <ScoreBar score={alert.score} />
               </Field>
               <Field label="Agents">
-                <AgentRoles agents={alert.roles} />
+                {alert.roles.length > 0 ? (
+                  <AgentRoles agents={alert.roles} />
+                ) : (
+                  <span>{alert.agents.join(', ') || '—'}</span>
+                )}
               </Field>
               <Field label="File">
                 <span className="block break-all font-mono text-[13px]">{alert.file}</span>
               </Field>
               <Field label="Detected">{formatDetected(alert.detected_at)}</Field>
               <Field label="Case">
-                {caseLabel(alert.case_id)} · {alert.case.status}
+                {alert.case ? (
+                  <>
+                    {caseLabel(alert.case_id)} · <StatusBadge status={alert.case.status} />
+                  </>
+                ) : (
+                  <span className="text-gray-500">—</span>
+                )}
               </Field>
             </dl>
 
@@ -147,16 +160,19 @@ function AlertDetail({ alert }) {
             </div>
           </div>
 
-          <div className="border-t border-gray-100 p-6">
-            <button
-              type="button"
-              onClick={() => navigate(`/cases?id=${alert.case_id}`)}
-              className="group flex w-full items-center justify-center gap-2 rounded-lg bg-ink py-3.5 text-sm font-semibold text-white transition-[background-color,transform] duration-150 ease-out hover:bg-black motion-safe:active:scale-[0.98]"
-            >
-              View related case
-              <ArrowRightIcon className="text-brand transition-transform duration-150 ease-out motion-safe:group-hover:translate-x-1" />
-            </button>
-          </div>
+          {/* A detection that is not in a case has no case to open. */}
+          {alert.case_id != null && (
+            <div className="border-t border-gray-100 p-6">
+              <button
+                type="button"
+                onClick={() => navigate(`/cases?id=${alert.case_id}`)}
+                className="group flex w-full items-center justify-center gap-2 rounded-lg bg-ink py-3.5 text-sm font-semibold text-white transition-[background-color,transform] duration-150 ease-out hover:bg-black motion-safe:active:scale-[0.98]"
+              >
+                View related case
+                <ArrowRightIcon className="text-brand transition-transform duration-150 ease-out motion-safe:group-hover:translate-x-1" />
+              </button>
+            </div>
+          )}
         </motion.div>
       </AnimatePresence>
     </aside>
@@ -172,7 +188,7 @@ export default function LiveAlerts() {
 
   const { data, loading, error, retry } = useApi(getAlerts)
   const all = data ?? NO_ALERTS
-  const openCount = all.filter((a) => a.case.status !== 'dismissed').length
+  const openCount = all.filter(isAlertOpen).length
   const requestedId = Number(params.get('id'))
   const selected = all.find((a) => a.detection_id === requestedId) ?? all[0]
 
@@ -309,7 +325,7 @@ export default function LiveAlerts() {
                             title={a.agents.join(', ')}
                           >
                             <AgentAvatar name={a.agents[0]} />
-                            <span className="truncate">{a.agents.join(', ')}</span>
+                            <span className="truncate">{a.agents.join(', ') || '—'}</span>
                           </span>
                           <span className="truncate font-mono text-xs" title={a.file}>
                             {a.file}
@@ -325,7 +341,16 @@ export default function LiveAlerts() {
                 </AnimatePresence>
               </ul>
 
-              {data && visible.length === 0 && (
+              {data && all.length === 0 && (
+                <motion.div {...fadeProps} className="px-5 py-16 text-center">
+                  <p className="font-semibold">No alerts yet</p>
+                  <p className="mt-1 text-sm text-gray-500">
+                    Suspicious agent activity will show up here.
+                  </p>
+                </motion.div>
+              )}
+
+              {data && all.length > 0 && visible.length === 0 && (
                 <motion.div {...fadeProps} className="px-5 py-16 text-center">
                   <p className="font-semibold">No alerts match your search</p>
                   <p className="mt-1 text-sm text-gray-500">
@@ -338,7 +363,7 @@ export default function LiveAlerts() {
             </div>
 
             <footer className="flex shrink-0 items-center justify-between border-t border-gray-100 px-5 py-3 text-xs text-gray-500">
-              {data ? (
+              {data && all.length > 0 ? (
                 <>
                   <span>
                     Showing {visible.length} of {all.length} alerts

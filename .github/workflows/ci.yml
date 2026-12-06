@@ -26,3 +26,68 @@ jobs:
         run: python -m ruff check .
       - name: Test
         run: python -m pytest -q
+
+  # Lint and build the Analyst Interface. The workflow has no `paths:` filter, because required
+  # checks would then wait forever on pull requests that don't touch those paths. Instead the
+  # job always runs and always reports success, and only does the work when crosstalk/ui/
+  # (or this workflow) changed.
+  ui:
+    name: ui
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # the diff below needs the base commit
+
+      - name: Check for UI changes
+        id: changes
+        env:
+          EVENT: ${{ github.event_name }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+          PUSH_BEFORE: ${{ github.event.before }}
+          PUSH_AFTER: ${{ github.sha }}
+        run: |
+          if [ "$EVENT" = "pull_request" ]; then
+            base="$PR_BASE"; head="$PR_HEAD"
+          else
+            base="$PUSH_BEFORE"; head="$PUSH_AFTER"
+          fi
+
+          # No usable base (a new branch, or a commit that is gone after a force push):
+          # run the checks to be safe.
+          if ! git cat-file -e "${base}^{commit}" 2>/dev/null; then
+            echo "No base commit to compare with, running the UI checks."
+            echo "ui=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          # Three dots: only the changes made on this side since the common ancestor.
+          changed=$(git diff --name-only "$base...$head" -- crosstalk/ui/ .github/workflows/ci.yml)
+          if [ -n "$changed" ]; then
+            echo "UI files changed:"
+            echo "$changed"
+            echo "ui=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "No UI files changed, skipping the UI checks."
+            echo "ui=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/setup-node@v4
+        if: steps.changes.outputs.ui == 'true'
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: crosstalk/ui/package-lock.json
+      - name: Install dependencies
+        if: steps.changes.outputs.ui == 'true'
+        working-directory: crosstalk/ui
+        run: npm ci
+      - name: Lint
+        if: steps.changes.outputs.ui == 'true'
+        working-directory: crosstalk/ui
+        run: npm run lint
+      - name: Build
+        if: steps.changes.outputs.ui == 'true'
+        working-directory: crosstalk/ui
+        run: npm run build

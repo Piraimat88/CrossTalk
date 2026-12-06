@@ -14,16 +14,9 @@ import {
   formatDetected,
   formatSize,
   formatTime,
+  shortHash,
 } from '../data/selectors'
 import { DURATION, EASE, LAYOUT_TRANSITION, fadeProps, useRowMotion } from '../lib/motion'
-
-function lineClass(kind, text) {
-  if (kind === 'diff') {
-    if (text.startsWith('+') && !text.startsWith('+++')) return 'bg-green-50 text-green-800'
-    if (text.startsWith('-') && !text.startsWith('---')) return 'bg-red-50 text-red-800'
-  }
-  return ''
-}
 
 const NO_FILES = []
 
@@ -110,13 +103,17 @@ function FileBody({ file, content }) {
         <span className="min-w-0 flex-1 truncate font-mono" title={file.path}>
           {file.path}
         </span>
+        <span className="shrink-0 text-gray-500">SHA-256</span>
+        <span className="shrink-0 font-mono" title={file.sha256}>
+          {shortHash(file.sha256)}
+        </span>
       </div>
 
       <div className="max-h-[480px] min-h-0 flex-1 overflow-auto py-4 font-mono text-[13px] leading-6 xl:max-h-none">
         {text != null ? (
           <div className="w-max min-w-full">
             {lines.map((line, i) => (
-              <div key={i} className={`flex ${lineClass(file.kind, line)}`}>
+              <div key={i} className="flex">
                 <span className="w-14 shrink-0 select-none pr-4 text-right text-gray-400">
                   {i + 1}
                 </span>
@@ -140,7 +137,6 @@ function FileBody({ file, content }) {
           {text != null ? `${lines.length} lines · ` : ''}
           {formatSize(file.size_bytes)}
         </span>
-        {file.kind === 'diff' && <span>Green lines added · red lines removed</span>}
       </footer>
     </>
   )
