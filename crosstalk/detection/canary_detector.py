@@ -1,9 +1,9 @@
 from datetime import datetime, timedelta
 from pathlib import Path
+from typing import Any
 
 from crosstalk.decoys.registry import DEFAULT_REGISTRY_PATH, load_registry
-from crosstalk.monitoring.events import make_event
-from crosstalk.monitoring.logger import log_event
+from crosstalk.detection.records import log_detection, make_detection
 
 # Window after planting in which events are ignored.
 PLANTING_GRACE = timedelta(seconds=3)
@@ -18,7 +18,8 @@ def find_canary(file_path, registry):
     return None
 
 
-def check_event(event, registry):
+def check_event(event: dict[str, Any],
+                 registry: list[dict[str, str]]) -> dict[str, Any] | None:
     """Return a canary alert event if this event touches a canary, else None."""
     record = find_canary(event["file_path"], registry)
     if record is None:
@@ -29,15 +30,19 @@ def check_event(event, registry):
     if event_time <= planted_time + PLANTING_GRACE:
         return None
 
-    alert = make_event("canary_alert", record["path"], event["agent_id"])
-    alert["operation"] = event["event_type"]
-    return alert
+    return make_detection(
+        "canary",
+        record["path"],
+        agents=[event.get("agent_id")],
+        read_time=event["timestamp"],
+        details={"operation": event["event_type"], "planted": record["created"]},
+    )
 
 
-def handle_event(event, registry_path=DEFAULT_REGISTRY_PATH):
+def handle_event(event: dict[str, Any], registry_path: str | Path = DEFAULT_REGISTRY_PATH) -> None:
     """Check one event against the registry; print and log an alert if it fires."""
-    registry = load_registry(registry_path)
+    registry = load_registry(Path(registry_path))
     alert = check_event(event, registry)
     if alert is not None:
         print(f"ALERT: {alert['agent_id']} {alert['operation']} {alert['file_path']}")
-        log_event(alert)
+        log_detection(alert)

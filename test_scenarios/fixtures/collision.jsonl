@@ -1,0 +1,4 @@
+{"timestamp": "2026-11-20T10:00:00+00:00", "operation": "write", "file_path": "notes/plan.txt", "agent_id": "agent-a", "source": "tool"}
+{"timestamp": "2026-11-20T10:00:05+00:00", "operation": "read", "file_path": "notes/plan.txt", "agent_id": "agent-b", "source": "shell", "command": "cat notes/plan.txt"}
+{"timestamp": "2026-11-20T10:01:00+00:00", "operation": "write", "file_path": "data/results.csv", "agent_id": "agent-b", "source": "tool"}
+{"timestamp": "2026-11-20T10:01:10+00:00", "operation": "read", "file_path": "data/results.csv", "agent_id": "agent-c", "source": "tool"}

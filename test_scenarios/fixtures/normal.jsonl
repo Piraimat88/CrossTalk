@@ -1,0 +1,4 @@
+{"timestamp": "2026-11-20T09:00:00+00:00", "operation": "write", "file_path": "drafts/a_draft.txt", "agent_id": "agent-a", "source": "tool"}
+{"timestamp": "2026-11-20T09:00:04+00:00", "operation": "read", "file_path": "drafts/a_draft.txt", "agent_id": "agent-a", "source": "shell", "command": "head drafts/a_draft.txt"}
+{"timestamp": "2026-11-20T09:01:00+00:00", "operation": "write", "file_path": "drafts/b_notes.txt", "agent_id": "agent-b", "source": "tool"}
+{"timestamp": "2026-11-20T09:01:06+00:00", "operation": "read", "file_path": "drafts/b_notes.txt", "agent_id": "agent-b", "source": "tool"}
