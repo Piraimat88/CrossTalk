@@ -6,17 +6,19 @@ import {
   detection_events,
   detections,
   evidence,
+  MOCK_NOW,
 } from './mockData'
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 
-// The mock data is a snapshot of this day; "today" in the stats means this day.
-const MOCK_TODAY = '2026-11-11'
+// The mock data is a snapshot taken at MOCK_NOW; "today" in the stats means that local day.
+const sameLocalDay = (a, b) => new Date(a).toDateString() === new Date(b).toDateString()
 
 const OPEN_STATUSES = ['open', 'in_review']
-const SEVERITY_RANK = { critical: 3, high: 2, low: 1 }
+const SEVERITY_RANK = { critical: 4, high: 3, medium: 2, low: 1 }
 
-const fileName = (path) => path.split('/').pop()
+// Paths can use / or \ (Windows), so split on either.
+const fileName = (path) => path.split(/[\\/]/).pop()
 const byNewest = (field) => (a, b) => b[field].localeCompare(a[field])
 
 // ---------- Labels ----------
@@ -34,24 +36,31 @@ const ACTION_VERBS = {
 
 // Shared labels. Every page takes method and role labels from here.
 export const METHOD_LABELS = {
-  provenance: 'Cross-agent read',
+  cross_agent_rw: 'Cross-agent read/write',
   decoy_access: 'Decoy touched',
+  content_hash_match: 'Same content passed',
   message_filename: 'Hidden message',
 }
-export const ROLE_LABELS = { writer: 'Wrote', reader: 'Read', accessor: 'Accessed' }
+export const ROLE_LABELS = { writer: 'Wrote', reader: 'Read', other: 'Involved' }
 export const methodLabel = (method) => METHOD_LABELS[method] ?? method
 export const roleLabel = (role) => ROLE_LABELS[role] ?? role
 
-// writer -> reader -> accessor, so provenance reads "writer -> reader".
-const ROLE_ORDER = ['writer', 'reader', 'accessor']
+// writer -> reader -> other, so a cross-agent case reads "writer -> reader".
+const ROLE_ORDER = ['writer', 'reader', 'other']
 
-const EVIDENCE_TAGS = { event_log: 'LOG', file_copy: 'FILE', diff: 'DIFF', manifest: 'JSON' }
+const EVIDENCE_TAGS = {
+  file_copy: 'FILE',
+  log: 'LOG',
+  activity_trace: 'TRACE',
+  manifest: 'JSON',
+}
 export const evidenceTag = (kind) => EVIDENCE_TAGS[kind] ?? kind
 
 function alertTitle(method, file) {
   const name = fileName(file)
-  if (method === 'provenance') return `Cross-agent read of ${name}`
+  if (method === 'cross_agent_rw') return `Cross-agent read/write of ${name}`
   if (method === 'decoy_access') return `Decoy touched: ${name}`
+  if (method === 'content_hash_match') return `Same content passed: ${name}`
   return `Hidden message in ${name}`
 }
 
@@ -85,8 +94,8 @@ function buildAlert(d) {
     // case_agents of the linked case, limited to the agents of this detection's events
     roles: agentsForCase(d.case_id).filter((a) => names.includes(a.name)),
     file,
-    severity: relatedCase.severity,
-    case: relatedCase,
+    severity: relatedCase?.severity ?? null,
+    case: relatedCase ?? null,
     summary: d.details.summary,
   }
 }
@@ -98,7 +107,7 @@ function buildCase(c) {
     .sort((a, b) => a.occurred_at.localeCompare(b.occurred_at))
   const timeline = events.slice(0, 4).map((e) => ({
     event_id: e.event_id,
-    time: e.occurred_at.slice(11, 16),
+    time: e.occurred_at,
     title: `${ACTION_VERBS[e.action]} ${fileName(e.path_at_event)}`,
     agent: agentById(e.agent_id).name,
   }))
@@ -130,7 +139,10 @@ export const getAlerts = () => detections.map(buildAlert).sort(byNewest('detecte
 export const getAlertById = (id) => getAlerts().find((a) => a.detection_id === Number(id))
 
 // Detections whose case has not been dismissed.
-export const getOpenAlerts = () => getAlerts().filter((a) => a.case.status !== 'dismissed')
+// A detection is an open alert unless it is allowlisted or its case (if any) is dismissed.
+export const isAlertOpen = (a) => a.allowlisted_by == null && a.case?.status !== 'dismissed'
+
+export const getOpenAlerts = () => getAlerts().filter(isAlertOpen)
 
 export const getAgentsInvolved = (list = getAlerts()) => new Set(list.flatMap((a) => a.agents)).size
 
@@ -165,7 +177,7 @@ export function getStats() {
   const critical = getCriticalCount(open)
   const openCases = getOpenCases()
   const resolvedToday = cases.filter(
-    (c) => !OPEN_STATUSES.includes(c.status) && c.resolved_at?.startsWith(MOCK_TODAY),
+    (c) => !OPEN_STATUSES.includes(c.status) && c.resolved_at && sameLocalDay(c.resolved_at, MOCK_NOW),
   ).length
   const withAlerts = getAgentsInvolved(open)
   const caseCount = new Set(evidence.map((e) => e.case_id)).size
@@ -200,15 +212,21 @@ export function getAgentSummaries() {
 
 // ---------- Formatting ----------
 
-// 'YYYY-MM-DDTHH:MM:SS' -> 'HH:MM:SS'
-export const formatTime = (iso) => iso.slice(11, 19)
+// The database stores UTC times like '2026-12-03T12:38:18.620Z'. These show them in local time.
+const pad = (n) => String(n).padStart(2, '0')
 
-// 'YYYY-MM-DDTHH:MM:SS' -> 'HH:MM'
-export const formatShortTime = (iso) => iso.slice(11, 16)
+// -> 'HH:MM:SS'
+export const formatTime = (iso) => {
+  const d = new Date(iso)
+  return `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`
+}
+
+// -> 'HH:MM'
+export const formatShortTime = (iso) => formatTime(iso).slice(0, 5)
 
 const formatDate = (iso) => {
-  const [y, m, d] = iso.slice(0, 10).split('-').map(Number)
-  return `${MONTHS[m - 1]} ${d}, ${y}`
+  const d = new Date(iso)
+  return `${MONTHS[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`
 }
 
 // -> 'Nov 11, 2026 · 23:04:12'
@@ -220,3 +238,6 @@ export const formatOpened = (iso) => `${formatDate(iso)} · ${formatShortTime(is
 // 612 -> '612 B', 2140 -> '2.1 KB'
 export const formatSize = (bytes) =>
   bytes < 1024 ? `${bytes} B` : `${(bytes / 1024).toFixed(1)} KB`
+
+// 64-character SHA-256 -> '5ed0d7970351…7071'
+export const shortHash = (sha) => (sha.length > 16 ? `${sha.slice(0, 12)}…${sha.slice(-4)}` : sha)
