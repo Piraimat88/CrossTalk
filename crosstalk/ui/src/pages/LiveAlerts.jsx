@@ -2,11 +2,12 @@ import { AnimatePresence, motion } from 'motion/react'
 import { useMemo, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { getAlerts } from '../api'
-import { useApi } from '../api/useApi'
+import { POLL_MS, useApi } from '../api/useApi'
 import AgentRoles from '../components/AgentRoles'
 import ErrorState from '../components/ErrorState'
 import { ArrowRightIcon, SearchIcon } from '../components/Icons'
 import MethodBadge from '../components/MethodBadge'
+import NewFlash from '../components/NewFlash'
 import PageHeader from '../components/PageHeader'
 import SegmentedControl from '../components/SegmentedControl'
 import SeverityBadge from '../components/SeverityBadge'
@@ -25,6 +26,9 @@ import {
   METHOD_LABELS,
 } from '../data/selectors'
 import { LAYOUT_TRANSITION, fadeProps, useRowMotion } from '../lib/motion'
+import { useHoldScroll } from '../lib/useHoldScroll'
+import { useNewKeys } from '../lib/useNewKeys'
+import { useStickySelection } from '../lib/useStickySelection'
 
 const FILTERS = [
   { value: 'all', label: 'All' },
@@ -186,11 +190,13 @@ export default function LiveAlerts() {
   const [method, setMethod] = useState('all')
   const row = useRowMotion()
 
-  const { data, loading, error, retry } = useApi(getAlerts)
+  const { data, loading, error, retry } = useApi(getAlerts, [], { poll: POLL_MS })
   const all = data ?? NO_ALERTS
   const openCount = all.filter(isAlertOpen).length
   const requestedId = Number(params.get('id'))
-  const selected = all.find((a) => a.detection_id === requestedId) ?? all[0]
+  const selected = useStickySelection(all, requestedId, 'detection_id')
+  const newAlerts = useNewKeys(data && data.map((a) => a.detection_id))
+  const listRef = useHoldScroll(newAlerts)
 
   const visible = useMemo(() => {
     const q = query.trim().toLowerCase()
@@ -209,7 +215,11 @@ export default function LiveAlerts() {
 
   return (
     <div className="flex min-h-full flex-col xl:h-full">
-      <PageHeader title="Live Alerts" subtitle="Suspicious agent activity from the last 24 hours." />
+      <PageHeader
+        title="Live Alerts"
+        subtitle="Suspicious agent activity from the last 24 hours."
+        connectionLost={Boolean(data && error)}
+      />
 
       <div className="grid min-h-0 flex-1 grid-cols-1 gap-5 px-8 py-6 xl:grid-cols-[minmax(0,62fr)_minmax(0,38fr)]">
         <div className="flex min-h-0 min-w-0 flex-col gap-5">
@@ -276,7 +286,10 @@ export default function LiveAlerts() {
                   <span>Severity</span>
                 </div>
 
-                <div className="max-h-[440px] min-h-0 flex-1 overflow-y-auto xl:max-h-none">
+                <div
+                  ref={listRef}
+                  className="max-h-[440px] min-h-0 flex-1 overflow-y-auto [overflow-anchor:none] xl:max-h-none"
+                >
                   {!data && loading && (
                     <SkeletonRows count={6} className="px-5 py-3.5">
                       <Skeleton className="h-4 w-2/3" />
@@ -291,9 +304,11 @@ export default function LiveAlerts() {
                     return (
                       <motion.li
                         key={a.detection_id}
+                        data-key={a.detection_id}
                         {...row(i)}
                         className="relative isolate border-b border-gray-100"
                       >
+                        {newAlerts.has(a.detection_id) && <NewFlash />}
                         <button
                           type="button"
                           onClick={() => select(a.detection_id)}

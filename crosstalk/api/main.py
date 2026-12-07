@@ -41,6 +41,12 @@ def health():
     return {"status": "ok"}
 
 
+# Time of the newest file activity, for the UI's monitoring badge.
+@app.get("/api/status")
+def status(conn: Db):
+    return queries.get_status(conn)
+
+
 # The System Overview page: stats cards, latest alerts, open cases and agents.
 @app.get("/api/overview")
 def overview(conn: Db):

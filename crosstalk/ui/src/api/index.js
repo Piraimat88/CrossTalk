@@ -25,6 +25,7 @@ const MOCK = {
   alerts: false,
   cases: false,
   evidence: false,
+  status: false,
 }
 
 function found(item, what) {
@@ -52,6 +53,17 @@ export const getOverview = () =>
 
 // Just the counts for the sidebar (same call as the overview, so both stay in step).
 export const getNavCounts = () => getOverview().then((overview) => overview.navCounts)
+
+// GET /api/status, as { live }: was there file activity in the last 60 seconds?
+// It is worked out here so that the answer changes as the last event gets older.
+const LIVE_WINDOW_MS = 60000
+
+export const getStatus = () =>
+  get('/api/status', () => ({ latest_event_at: null }), { mock: MOCK.status }).then(
+    ({ latest_event_at: latest }) => ({
+      live: latest != null && Date.now() - Date.parse(latest) <= LIVE_WINDOW_MS,
+    }),
+  )
 
 // GET /api/agents
 export const getAgents = () => get('/api/agents', () => getAgentSummaries(), { mock: MOCK.agents })

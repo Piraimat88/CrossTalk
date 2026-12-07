@@ -4,6 +4,7 @@
 // API server at API_URL, so mock and real functions can be used side by side.
 export const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:8000'
 
+const TIMEOUT_MS = 10000
 const MIN_DELAY_MS = 300
 const MAX_DELAY_MS = 700
 
@@ -25,7 +26,8 @@ export async function mockCall(produce) {
 // GET {API_URL}{path}. Throws on an error answer; the error carries `status` and, when the
 // API sent one, its `detail` message.
 async function fetchOk(path) {
-  const res = await fetch(`${API_URL}${path}`)
+  // A server that never answers counts as unreachable, so polling cannot get stuck.
+  const res = await fetch(`${API_URL}${path}`, { signal: AbortSignal.timeout(TIMEOUT_MS) })
   if (res.ok) return res
   const error = new Error(`${res.status} ${res.statusText} for ${path}`)
   error.status = res.status

@@ -369,6 +369,15 @@ def get_evidence_item(conn, evidence_id):
     return found[0] if found else None
 
 
+# ---------- Status ----------
+
+# When the newest file activity happened (UTC), or None if there has been none.
+# The UI uses it to tell whether the monitor is currently recording anything.
+def get_status(conn):
+    latest = conn.execute("SELECT MAX(occurred_at) FROM access_events").fetchone()[0]
+    return {"latest_event_at": latest}
+
+
 # ---------- Overview ----------
 
 # The start and end of today in the server's local time, as database (UTC) timestamps.
