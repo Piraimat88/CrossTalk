@@ -219,7 +219,7 @@ def get_agents(conn):
     return summaries
 
 
-# ---------- Cases (only what the overview needs) ----------
+# ---------- Cases ----------
 
 # Turns case rows into the case objects the UI uses (buildCase in selectors.js).
 # Each timeline entry's `time` is the event's UTC timestamp; the UI shows it in local time.
@@ -297,6 +297,76 @@ def get_open_cases(conn):
         """
     )
     return _build_cases(conn, [dict(row) for row in rows])
+
+
+# Every case, newest first. status and severity narrow the list when given.
+def get_cases(conn, status=None, severity=None):
+    rows = conn.execute(
+        """
+        SELECT * FROM cases
+        WHERE (:status IS NULL OR status = :status)
+          AND (:severity IS NULL OR severity = :severity)
+        ORDER BY created_at DESC, case_id DESC
+        """,
+        {"status": status, "severity": severity},
+    )
+    return _build_cases(conn, [dict(row) for row in rows])
+
+
+# One case with the detections behind it, or None if there is no case with that id.
+def get_case(conn, case_id):
+    row = conn.execute("SELECT * FROM cases WHERE case_id = ?", (case_id,)).fetchone()
+    if row is None:
+        return None
+
+    detections = [
+        dict(d)
+        for d in conn.execute(
+            "SELECT * FROM detections WHERE case_id = ? ORDER BY detection_id", (case_id,)
+        )
+    ]
+    events = _events_by_detection(conn, [d["detection_id"] for d in detections])
+    for d in detections:
+        d["details"] = _details(d["details"])
+        d["event_ids"] = [e["event_id"] for e in events.get(d["detection_id"], [])]
+
+    return {**_build_cases(conn, [dict(row)])[0], "detections": detections}
+
+
+def case_exists(conn, case_id):
+    row = conn.execute("SELECT 1 FROM cases WHERE case_id = ?", (case_id,)).fetchone()
+    return row is not None
+
+
+# ---------- Evidence ----------
+
+# Evidence rows with the file name and the agent of the source event ('' if unknown),
+# newest first. Same shape as getEvidence() in the UI, without the file content.
+def _evidence(conn, where="1 = 1", params=()):
+    rows = conn.execute(
+        f"""
+        SELECT ev.*, COALESCE(a.name, '') AS agent
+        FROM evidence ev
+        LEFT JOIN access_events e ON e.event_id = ev.source_event_id
+        LEFT JOIN agents a ON a.agent_id = e.agent_id
+        WHERE {where}
+        ORDER BY ev.captured_at DESC, ev.evidence_id
+        """,
+        params,
+    )
+    return [{**dict(row), "name": file_name(row["path"])} for row in rows]
+
+
+def get_evidence(conn, case_id=None):
+    if case_id is None:
+        return _evidence(conn)
+    return _evidence(conn, "ev.case_id = ?", (case_id,))
+
+
+# One evidence row, or None if there is none with that id.
+def get_evidence_item(conn, evidence_id):
+    found = _evidence(conn, "ev.evidence_id = ?", (evidence_id,))
+    return found[0] if found else None
 
 
 # ---------- Overview ----------
