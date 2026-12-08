@@ -2,7 +2,7 @@ import { motion } from 'motion/react'
 import { NavLink } from 'react-router-dom'
 import { BellIcon, ChatIcon, FileIcon, FolderIcon, GridIcon } from '../components/Icons'
 import { getNavCounts } from '../api'
-import { useApi } from '../api/useApi'
+import { POLL_MS, useApi } from '../api/useApi'
 import { LAYOUT_TRANSITION } from '../lib/motion'
 
 const items = [
@@ -14,7 +14,7 @@ const items = [
 
 export default function Sidebar() {
   // Counts appear once loaded; if the call fails they stay hidden.
-  const { data: navCounts } = useApi(getNavCounts)
+  const { data: navCounts } = useApi(getNavCounts, [], { poll: POLL_MS })
 
   return (
     <aside className="flex w-[232px] shrink-0 flex-col bg-ink text-gray-300">

@@ -19,6 +19,7 @@ def temp_db(tmp_path, monkeypatch):
 @pytest.fixture
 def seeded_db(temp_db, tmp_path, monkeypatch):
     monkeypatch.setattr(seed_demo, "EVIDENCE_DIR", tmp_path / "evidence")
+    monkeypatch.setenv("CROSSTALK_EVIDENCE_DIR", str(tmp_path / "evidence"))
     conn = connect()
     try:
         seed_demo.seed(conn)

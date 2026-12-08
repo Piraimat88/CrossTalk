@@ -2,11 +2,12 @@ import { AnimatePresence, motion } from 'motion/react'
 import { useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { getCases } from '../api'
-import { useApi } from '../api/useApi'
+import { POLL_MS, useApi } from '../api/useApi'
 import AgentRoles from '../components/AgentRoles'
 import ErrorState from '../components/ErrorState'
 import { ArrowRightIcon } from '../components/Icons'
 import MethodBadge from '../components/MethodBadge'
+import NewFlash from '../components/NewFlash'
 import PageHeader from '../components/PageHeader'
 import SegmentedControl from '../components/SegmentedControl'
 import SeverityBadge from '../components/SeverityBadge'
@@ -19,8 +20,12 @@ import {
   isCaseOpen,
 } from '../data/selectors'
 import { LAYOUT_TRANSITION, fadeProps, useRowMotion } from '../lib/motion'
+import { useHoldScroll } from '../lib/useHoldScroll'
+import { useNewKeys } from '../lib/useNewKeys'
+import { useStickySelection } from '../lib/useStickySelection'
 
 const NO_CASES = []
+const firstOpenCase = (cases) => cases.find(isCaseOpen)
 
 // Detail card while the list loads, or when it failed (the list card shows the error).
 function CaseDetailPlaceholder({ loading }) {
@@ -161,7 +166,7 @@ export default function Cases() {
   const [filter, setFilter] = useState('all')
   const row = useRowMotion()
 
-  const { data, loading, error, retry } = useApi(getCases)
+  const { data, loading, error, retry } = useApi(getCases, [], { poll: POLL_MS })
   const all = data ?? NO_CASES
   const matches = (c, f) => f === 'all' || (f === 'open' ? isCaseOpen(c) : !isCaseOpen(c))
   const options = FILTERS.map((f) => ({
@@ -170,12 +175,17 @@ export default function Cases() {
   }))
   const visible = all.filter((c) => matches(c, filter))
   const requestedId = Number(params.get('id'))
-  const selected =
-    all.find((c) => c.case_id === requestedId) ?? all.find(isCaseOpen) ?? all[0]
+  const selected = useStickySelection(all, requestedId, 'case_id', firstOpenCase)
+  const newCases = useNewKeys(data && data.map((c) => c.case_id))
+  const listRef = useHoldScroll(newCases)
 
   return (
     <div className="flex min-h-full flex-col xl:h-full">
-      <PageHeader title="Cases" subtitle="Investigations grouped from related alerts." />
+      <PageHeader
+        title="Cases"
+        subtitle="Investigations grouped from related alerts."
+        connectionLost={Boolean(data && error)}
+      />
 
       <div className="grid min-h-0 flex-1 grid-cols-1 gap-6 px-8 py-6 xl:grid-cols-[minmax(0,35fr)_minmax(0,65fr)]">
         <section className="flex max-h-[480px] min-h-0 min-w-0 flex-col overflow-hidden rounded-xl border border-gray-200 bg-white xl:max-h-none">
@@ -189,7 +199,7 @@ export default function Cases() {
             />
           </div>
 
-          <div className="min-h-0 flex-1 overflow-y-auto">
+          <div ref={listRef} className="min-h-0 flex-1 overflow-y-auto [overflow-anchor:none]">
             {!data && loading && (
               <SkeletonRows count={6} className="px-5 py-4">
                 <Skeleton className="h-3 w-1/3" />
@@ -205,9 +215,11 @@ export default function Cases() {
                   return (
                     <motion.li
                       key={c.case_id}
+                      data-key={c.case_id}
                       {...row(i)}
                       className="relative isolate border-b border-gray-100"
                     >
+                      {newCases.has(c.case_id) && <NewFlash />}
                       <button
                         type="button"
                         aria-current={active ? 'true' : undefined}

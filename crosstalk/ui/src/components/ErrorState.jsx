@@ -1,11 +1,12 @@
 // Short error message with a Retry button. Sits inside a card and keeps the card's size.
-export default function ErrorState({ what, onRetry, className = '' }) {
+// `message` replaces the default "Couldn't load ..." line.
+export default function ErrorState({ what, message, onRetry, className = '' }) {
   return (
     <div
       role="alert"
       className={`flex flex-col items-center justify-center gap-3 px-5 py-12 text-center ${className}`}
     >
-      <p className="text-sm font-semibold">Couldn&apos;t load {what}</p>
+      <p className="break-words text-sm font-semibold">{message ?? `Couldn't load ${what}`}</p>
       <button
         type="button"
         onClick={onRetry}
