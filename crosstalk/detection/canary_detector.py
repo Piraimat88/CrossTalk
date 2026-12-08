@@ -44,5 +44,5 @@ def handle_event(event: dict[str, Any], registry_path: str | Path = DEFAULT_REGI
     registry = load_registry(Path(registry_path))
     alert = check_event(event, registry)
     if alert is not None:
-        print(f"ALERT: {alert['agent_id']} {alert['operation']} {alert['file_path']}")
+        print(f"ALERT: {alert['agents']} {alert['details']['operation']} {alert['file_path']}")
         log_detection(alert)
