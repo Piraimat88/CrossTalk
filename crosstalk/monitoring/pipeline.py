@@ -6,6 +6,7 @@ from crosstalk.detection.filename_detector import check_filename
 from crosstalk.detection.records import log_detection
 from crosstalk.storage.cases import create_case, save_case
 
+from .alerts import build_alert, send_alert
 from .case_writer import write_case_to_db
 from .db_writer import write_event_to_db
 
@@ -45,8 +46,12 @@ def handle_event(event, registry_path=DEFAULT_REGISTRY_PATH):
         case = create_case(detection)
         save_case(case)
         print(f"CASE {case['case_id']}: {case['title']}")
+        db_case_id = None
         try:
-            write_case_to_db(case, event_ids)
+            db_case_id = write_case_to_db(case, event_ids)
         except DB_ERRORS as error:
             print(f"WARNING: case {case['case_id']} not saved to the database: {error}")
             print("(the case is still in data/cases/cases.jsonl)")
+
+        # 4. Send an alert for the case (sent even if the database save failed).
+        send_alert(build_alert(case, db_case_id))
