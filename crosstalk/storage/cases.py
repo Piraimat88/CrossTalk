@@ -63,7 +63,7 @@ def create_case(detection: dict[str, Any]) -> dict[str, Any]:
         "status": "open",
         "type": detection["type"],  # "provenance" / "canary" / "filename"
         "agents": agent_roles(detection),
-        "file": detection["file_path"],
+        "file_path": detection["file_path"],
         "score": detection_score(detection),
         "created_at": datetime.now(UTC).isoformat(),
         "evidence_path": f"data/evidence/{display_id(case_id)}/",

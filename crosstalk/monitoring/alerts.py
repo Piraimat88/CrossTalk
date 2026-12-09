@@ -15,7 +15,7 @@ def build_alert(case, db_case_id=None):
         "type": case["type"],
         "title": case["title"],
         "agents": agents,
-        "file": case["file"],
+        "file": case["file_path"],
         "time": case["created_at"],
     }
 
