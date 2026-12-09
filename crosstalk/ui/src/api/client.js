@@ -4,6 +4,7 @@
 // API server at API_URL, so mock and real functions can be used side by side.
 export const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:8000'
 
+const TIMEOUT_MS = 10000
 const MIN_DELAY_MS = 300
 const MAX_DELAY_MS = 700
 
@@ -22,23 +23,39 @@ export async function mockCall(produce) {
   return produce()
 }
 
-// Real call: GET {API_URL}{path}. Returns JSON, or text with { text: true }.
-export async function request(path, { text = false } = {}) {
-  const res = await fetch(`${API_URL}${path}`)
-  if (!res.ok) throw new Error(`${res.status} ${res.statusText} for ${path}`)
-  return text ? res.text() : res.json()
+// GET {API_URL}{path}. Throws on an error answer; the error carries `status` and, when the
+// API sent one, its `detail` message.
+async function fetchOk(path) {
+  // A server that never answers counts as unreachable, so polling cannot get stuck.
+  const res = await fetch(`${API_URL}${path}`, { signal: AbortSignal.timeout(TIMEOUT_MS) })
+  if (res.ok) return res
+  const error = new Error(`${res.status} ${res.statusText} for ${path}`)
+  error.status = res.status
+  error.detail = await res.json().then(
+    (body) => body.detail,
+    () => undefined,
+  )
+  throw error
+}
+
+// Real call that returns JSON.
+export const request = (path) => fetchOk(path).then((res) => res.json())
+
+// Real call that returns a text body together with the response headers.
+export async function requestText(path) {
+  const res = await fetchOk(path)
+  return { text: await res.text(), headers: res.headers }
 }
 
 // Real call that also returns the number of items in all (the X-Total-Count header), for paging.
 // total is null if the header is missing.
 export async function requestPage(path) {
-  const res = await fetch(`${API_URL}${path}`)
-  if (!res.ok) throw new Error(`${res.status} ${res.statusText} for ${path}`)
+  const res = await fetchOk(path)
   const total = Number(res.headers.get('X-Total-Count'))
   return { items: await res.json(), total: res.headers.has('X-Total-Count') ? total : null }
 }
 
 // One place that picks mock or real, so each endpoint function stays one line.
 // mock: true answers from `produce`; false calls the API at `path`.
-export const get = (path, produce, { mock = false, text = false } = {}) =>
-  mock ? mockCall(produce) : request(path, { text })
+export const get = (path, produce, { mock = false } = {}) =>
+  mock ? mockCall(produce) : request(path)

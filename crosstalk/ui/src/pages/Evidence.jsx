@@ -20,11 +20,17 @@ import { DURATION, EASE, LAYOUT_TRANSITION, fadeProps, useRowMotion } from '../l
 
 const NO_FILES = []
 
+// The API's own words when it cannot give a file (missing on disk, outside the evidence
+// folder). Other failures, such as the server being down, get the default message.
+const fileProblem = (error) => ([403, 404].includes(error.status) ? error.detail : undefined)
+
 // `content` is the state of the content request: { data, error, retry }.
 function FileBody({ file, content }) {
   const [copied, setCopied] = useState(false)
   const timer = useRef(null)
-  const text = content.data
+  // Just after another file is picked, `data` still belongs to the previous one.
+  const loaded = content.data?.evidenceId === file.evidence_id ? content.data : null
+  const text = loaded?.text
   const lines = text == null ? [] : text.split('\n')
 
   useEffect(() => () => clearTimeout(timer.current), [])
@@ -57,7 +63,7 @@ function FileBody({ file, content }) {
             {file.name}
           </h2>
           <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px]">
-            <AgentChip name={file.agent} />
+            <AgentChip name={file.agent || 'Unknown agent'} />
             <Link to={`/cases?id=${file.case_id}`} className="font-medium underline">
               {caseLabel(file.case_id)}
             </Link>
@@ -122,7 +128,12 @@ function FileBody({ file, content }) {
             ))}
           </div>
         ) : content.error ? (
-          <ErrorState what="file content" onRetry={content.retry} className="font-sans" />
+          <ErrorState
+            what="file content"
+            message={fileProblem(content.error)}
+            onRetry={content.retry}
+            className="font-sans"
+          />
         ) : (
           <div role="status" aria-label="Loading" className="space-y-3 px-7 py-2">
             {['w-2/3', 'w-5/6', 'w-1/2', 'w-3/4', 'w-2/5'].map((w) => (
@@ -135,8 +146,13 @@ function FileBody({ file, content }) {
       <footer className="flex shrink-0 items-center justify-between gap-4 border-t border-gray-100 px-7 py-3 text-xs text-gray-500">
         <span>
           {text != null ? `${lines.length} lines · ` : ''}
-          {formatSize(file.size_bytes)}
+          {formatSize(loaded?.size ?? file.size_bytes)}
         </span>
+        {loaded?.truncated && (
+          <span className="rounded bg-amber-50 px-2 py-0.5 font-semibold text-amber-800">
+            Preview truncated · Copy and Download include only the part shown
+          </span>
+        )}
       </footer>
     </>
   )

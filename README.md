@@ -37,9 +37,8 @@ cd crosstalk/ui
 npm install                                       # first time only
 npm run dev                                       # http://localhost:5173
 ```
-System Overview and Live Alerts read from the API at `VITE_API_URL` (default
-`http://localhost:8000`, see `crosstalk/ui/.env.example`). If the API is not running they show an
-error with a Retry button. Cases and Evidence still use mock data until Sprint 5.
+Every page reads from the API at `VITE_API_URL` (default `http://localhost:8000`, see
+`crosstalk/ui/.env.example`). If the API is not running the pages show an error with a Retry button.
 
 ## Contributing
 Work on a branch and open a pull request into main.
