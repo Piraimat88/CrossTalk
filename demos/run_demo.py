@@ -12,6 +12,7 @@ from crosstalk.database import init_db  # creates the database tables
 from crosstalk.monitoring import alerts, quarantine  # whole modules, so their paths can be changed
 from crosstalk.storage import cases  # Ash's cases module, same reason
 from demos.demo_canary import run_canary  # my canary scenario (demos/demo_canary.py)
+
 # Ash's collusion scenario lives in demos/demo_collusion.py
 from demos.demo_collusion import run_collusion
 
