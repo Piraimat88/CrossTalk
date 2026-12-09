@@ -40,7 +40,7 @@ def write_case_to_db(case, event_ids=()):
         # The details dictionary is stored in the database as a JSON blob.
         details = {
             "summary": case["title"],
-            "file": case["file"],
+            "file": case["file_path"],
             "evidence_path": case["evidence_path"],
             "file_case_id": case["case_id"],
             "agents_not_in_db": not_in_db,
