@@ -1,5 +1,5 @@
 # The one command that runs the whole CrossTalk demo (Issue #65).
-# Run from the repo root: python3 run_demo.py   (Windows: python run_demo.py)
+# Run from the repo root: python3 demos.run_demo.py
 # Sets up a throwaway database and folders once, runs each scenario, then prints a summary.
 
 # Standard library tools: environment settings, deleting folders, the temp folder, paths.
@@ -11,14 +11,10 @@ from pathlib import Path
 from crosstalk.database import init_db  # creates the database tables
 from crosstalk.monitoring import alerts, quarantine  # whole modules, so their paths can be changed
 from crosstalk.storage import cases  # Ash's cases module, same reason
-from demo_canary import run_canary  # my canary scenario (demo_canary.py, repo root)
+from demos.demo_canary import run_canary  # my canary scenario (demos/demo_canary.py)
 
-# Ash's collusion scenario lives in demo_collusion.py; run without it if it isn't added yet.
-try:
-    from demo_collusion import run_collusion
-except ImportError:
-    # File not there yet: None means "not available", checked further down.
-    run_collusion = None
+# Ash's collusion scenario lives in demos/demo_collusion.py
+from demos.demo_collusion import run_collusion
 
 # One throwaway folder for the whole demo, so the real database and logs stay clean.
 work = Path(tempfile.gettempdir()) / "crosstalk_demo"
@@ -32,6 +28,7 @@ init_db()
 # Redirect every file the scenarios write into the temp folder too:
 cases.CASES_DIR = work / "cases"  # Ash's cases.jsonl
 cases.COUNTER = work / "cases" / "next_id.txt"  # Ash's case number counter
+cases.EVIDENCE_DIR = work / "evidence"  # Ash's evidence directory
 alerts.ALERTS_LOG = work / "alerts.jsonl"  # the alert queue (#40)
 quarantine.QUARANTINE_FILE = work / "quarantine.json"  # the quarantine list (#40)
 quarantine.QUARANTINE_LOG = work / "quarantine.jsonl"  # the quarantine log (#40)
@@ -40,11 +37,7 @@ quarantine.QUARANTINE_LOG = work / "quarantine.jsonl"  # the quarantine log (#40
 results = {} # Empty dictionary that collects one result per scenario
 
 print()
-if run_collusion is None: # If Ash's file isnt found, it says so and records "not added yet." otherwise calls his function.
-    print("--- Collusion scenario: not added yet (demo_collusion.py) ---")
-    results["collusion"] = "not added yet"
-else:
-    results["collusion"] = "PASS" if run_collusion() else "FAIL" # Calls run_collusion(), returning True or False, turning it into either Pass or Fail.
+results["collusion"] = "PASS" if run_collusion() else "FAIL" # Calls run_collusion(), returning True or False, turning it into either Pass or Fail.
 print()
 # My canary scenario: True/False from run_canary() becomes PASS or FAIL.
 results["canary"] = "PASS" if run_canary() else "FAIL"

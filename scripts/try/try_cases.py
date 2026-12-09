@@ -69,7 +69,7 @@ print()
 print("--- Part 2: database unavailable ---")
 os.environ["CROSSTALK_DB_PATH"] = str(work / "missing" / "test.db")
 events_log = Path("data/logs/events.jsonl")
-lines_before = 0  # the events log may not exist yet (clean_demo.py deletes it)
+lines_before = 0  # the events log may not exist yet (demos/clean_demo.py deletes it)
 if events_log.exists():
     lines_before = len(events_log.read_text(encoding="utf-8").splitlines())
 
