@@ -32,6 +32,7 @@ init_db()
 # Redirect every file the scenarios write into the temp folder too:
 cases.CASES_DIR = work / "cases"  # Ash's cases.jsonl
 cases.COUNTER = work / "cases" / "next_id.txt"  # Ash's case number counter
+cases.EVIDENCE_DIR = work / "evidence"  # Ash's evidence directory
 alerts.ALERTS_LOG = work / "alerts.jsonl"  # the alert queue (#40)
 quarantine.QUARANTINE_FILE = work / "quarantine.json"  # the quarantine list (#40)
 quarantine.QUARANTINE_LOG = work / "quarantine.jsonl"  # the quarantine log (#40)
