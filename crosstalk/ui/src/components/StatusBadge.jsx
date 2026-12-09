@@ -1,16 +1,15 @@
 const styles = {
-  open: 'bg-ink text-white',
-  in_review: 'bg-amber-50 text-amber-700',
-  confirmed: 'bg-red-50 text-red-700',
-  dismissed: 'bg-gray-100 text-gray-600',
+  open: 'text-ink',
+  in_review: 'text-muted border-dashed!',
+  confirmed: 'text-stamp-red',
+  dismissed: 'text-muted line-through',
 }
 const labels = { open: 'Open', in_review: 'In review', confirmed: 'Confirmed', dismissed: 'Dismissed' }
 
-export default function StatusBadge({ status }) {
+// `stamp` is the large, tilted one for detail headers.
+export default function StatusBadge({ status, stamp = false }) {
   return (
-    <span
-      className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ${styles[status] ?? styles.open}`}
-    >
+    <span className={`stamp ${styles[status] ?? styles.open} ${stamp ? 'stamp-large -rotate-4' : ''}`}>
       {labels[status] ?? status}
     </span>
   )

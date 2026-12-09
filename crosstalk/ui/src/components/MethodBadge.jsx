@@ -2,7 +2,7 @@ import { methodLabel } from '../data/selectors'
 
 export default function MethodBadge({ method }) {
   return (
-    <span className="inline-flex shrink-0 items-center whitespace-nowrap rounded-full bg-gray-100 px-2 py-0.5 text-xs font-semibold text-gray-700">
+    <span className="inline-flex shrink-0 items-center whitespace-nowrap border border-hairline px-1.5 py-px text-[11px] text-muted">
       {methodLabel(method)}
     </span>
   )

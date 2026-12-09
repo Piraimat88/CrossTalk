@@ -6,11 +6,11 @@ export default function ErrorState({ what, message, onRetry, className = '' }) {
       role="alert"
       className={`flex flex-col items-center justify-center gap-3 px-5 py-12 text-center ${className}`}
     >
-      <p className="break-words text-sm font-semibold">{message ?? `Couldn't load ${what}`}</p>
+      <p className="break-words font-sans text-sm font-semibold">{message ?? `Couldn't load ${what}`}</p>
       <button
         type="button"
         onClick={onRetry}
-        className="rounded-lg bg-ink px-4 py-2 text-[13px] font-semibold text-white transition-[background-color,transform] duration-150 ease-out hover:bg-black motion-safe:active:scale-[0.98]"
+        className="rounded bg-ink px-4 py-2 text-[13px] font-semibold text-sheet transition-[background-color,transform] duration-150 ease-out hover:bg-black motion-safe:active:scale-[0.98]"
       >
         Retry
       </button>

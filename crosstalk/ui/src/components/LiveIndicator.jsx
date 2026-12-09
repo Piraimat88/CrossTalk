@@ -3,15 +3,16 @@ import { getStatus } from '../api'
 import { POLL_MS, useApi } from '../api/useApi'
 
 const STATES = {
-  checking: { label: 'Checking…', dot: 'bg-gray-300' },
-  live: { label: 'Monitoring live', dot: 'bg-green-500' },
-  idle: { label: 'Idle', dot: 'bg-gray-400' },
-  offline: { label: 'API offline', dot: 'bg-red-500' },
+  checking: { label: 'Checking…', dot: 'bg-hairline' },
+  live: { label: 'Monitoring live', dot: 'bg-stamp-green' },
+  idle: { label: 'Idle', dot: 'bg-muted' },
+  offline: { label: 'API offline', dot: 'bg-stamp-red' },
 }
 
-// Every page has its own badge, so the last answer is kept to show right after a page change.
+// The last answer is kept, to show right away if the indicator is mounted again.
 let lastState = 'checking'
 
+// Shown in the dark sidebar.
 export default function LiveIndicator() {
   const { data, error } = useApi(getStatus, [], { poll: POLL_MS })
   let state = lastState
@@ -26,7 +27,7 @@ export default function LiveIndicator() {
   return (
     <span
       role="status"
-      className="flex items-center gap-2 rounded-full border border-gray-200 px-3.5 py-2 text-[13px] text-ink"
+      className="flex items-center gap-2 text-[13px] text-sheet"
     >
       <span className="relative flex h-2 w-2">
         {state === 'live' && (

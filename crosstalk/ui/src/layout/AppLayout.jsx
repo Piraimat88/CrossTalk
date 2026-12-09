@@ -7,9 +7,9 @@ export default function AppLayout() {
   const { pathname } = useLocation()
   return (
     <MotionConfig reducedMotion="user">
-      <div className="flex h-screen overflow-hidden bg-white font-sans text-ink">
+      <div className="flex h-screen overflow-hidden bg-paper font-mono text-ink">
         <Sidebar />
-        <main className="min-w-0 flex-1 overflow-hidden bg-gray-50">
+        <main className="min-w-0 flex-1 overflow-hidden bg-paper">
           {/* Keyed by path only: ?id= changes must not replay the page transition. */}
           <motion.div
             key={pathname}
