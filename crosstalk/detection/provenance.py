@@ -153,7 +153,3 @@ def detect(log_path: str | Path,
                     log_detection(detection, detections_log)
             graph.add_event(event)
     return detections
-
-# demo run
-detect("test_scenarios/fixtures/collision.jsonl", load_permitted(),
-       detections_log="data/logs/detections.jsonl")

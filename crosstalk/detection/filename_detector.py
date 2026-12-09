@@ -25,5 +25,6 @@ def handle_event(event, threshold=FLAG_THRESHOLD):
     """Check one event; print and log an alert if the name is flagged."""
     alert = check_filename(event, threshold)
     if alert is not None:
-        print(f"ALERT: {alert['file_name']} scored {alert['score']} (agent: {alert['agent_id']})")
+        details = alert["details"]
+        print(f"ALERT: {details['file_name']} scored {details['score']} (agents: {alert['agents']})")
         log_detection(alert)

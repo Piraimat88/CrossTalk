@@ -29,7 +29,7 @@ def count_flagged(names):
             print("not flagged:", name)
         else:
             flagged += 1
-            print("FLAGGED:", alert["score"], name)
+            print("FLAGGED:", alert["details"]["score"], name)
     return flagged
 
 
