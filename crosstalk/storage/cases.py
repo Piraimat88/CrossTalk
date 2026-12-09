@@ -67,7 +67,7 @@ def create_case(detection: dict[str, Any]) -> dict[str, Any]:
         "file_path": detection["file_path"],
         "score": detection_score(detection),
         "created_at": datetime.now(UTC).isoformat(),
-        "evidence_path": f"{EVIDENCE_DIR / display_id(case_id)}/",
+        "evidence_path": f"{(EVIDENCE_DIR / display_id(case_id)).as_posix()}/",
         "detection": detection,
     }
 
