@@ -8,7 +8,7 @@ import shutil
 import tempfile
 from pathlib import Path
 
-from crosstalk.database import init_db  # creates the database tables
+from crosstalk.database import db, init_db  # db: the real database's path; init_db: makes tables
 from crosstalk.monitoring import alerts, quarantine  # whole modules, so their paths can be changed
 from crosstalk.storage import cases  # Ash's cases module, same reason
 from demo_canary import run_canary  # my canary scenario (demo_canary.py, repo root)
@@ -26,8 +26,23 @@ work = Path(tempfile.gettempdir()) / "crosstalk_demo"
 shutil.rmtree(work, ignore_errors=True)
 work.mkdir()
 # Point the database at a temp file; connect() reads this setting every time it opens.
-os.environ["CROSSTALK_DB_PATH"] = str(work / "demo.db")
-# Create the tables in that temp database.
+# If CROSSTALK_DB_PATH is already set (e.g. data/db/demo.db, so the dashboard can read the
+# same file), use that instead.
+if "CROSSTALK_DB_PATH" not in os.environ:
+    os.environ["CROSSTALK_DB_PATH"] = str(work / "demo.db")
+db_file = Path(os.environ["CROSSTALK_DB_PATH"])
+
+# Start every run with an empty demo database, but never delete the real one
+# (data/db/crossTalk.db).
+# SQLite also keeps -wal and -shm files next to the database, so those go too.
+if db_file.resolve() != db.DB_PATH.resolve():
+    for ending in ("", "-wal", "-shm"):
+        try:
+            Path(str(db_file) + ending).unlink(missing_ok=True)
+        except OSError as error:
+            print("WARNING: could not reset", str(db_file) + ending, error)
+
+# Create the tables in that database.
 init_db()
 # Redirect every file the scenarios write into the temp folder too:
 cases.CASES_DIR = work / "cases"  # Ash's cases.jsonl
@@ -57,3 +72,5 @@ print("--- Summary ---")
 for scenario, result in results.items():
     print(f" {scenario}: {result}")
 print("Alerts sent:", alerts.ALERTS_LOG)
+# The database the dashboard should read (give the API the same CROSSTALK_DB_PATH).
+print("Database:", db_file)
