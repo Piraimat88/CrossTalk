@@ -15,3 +15,4 @@ data/db/*
 !data/db/.gitkeep
 data/canary_registry.json
 data/cases/
+data/quarantine.json
