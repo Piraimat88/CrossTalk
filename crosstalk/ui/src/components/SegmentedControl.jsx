@@ -3,25 +3,25 @@ import { useId } from 'react'
 import { LAYOUT_TRANSITION } from '../lib/motion'
 
 const VARIANTS = {
-  // Gray tray with a white sliding pill (Live Alerts severity filter).
+  // Ruled tray with a sliding marker stroke (Live Alerts severity and method filters).
   tray: {
-    wrap: 'flex rounded-lg bg-gray-100 p-0.5',
-    button: 'px-3 py-2',
-    pill: 'bg-white shadow-sm',
+    wrap: 'flex flex-wrap border border-hairline p-0.5',
+    button: 'px-2.5 py-1.5',
+    pill: 'bg-brand',
     on: 'text-ink',
-    off: 'text-gray-500 hover:text-ink',
+    off: 'text-muted hover:text-ink',
     countOn: '',
     countOff: '',
   },
-  // Outlined tray with a black sliding pill (Cases status filter).
+  // Ruled tray with an ink sliding block (Cases status filter).
   outline: {
-    wrap: 'inline-flex rounded-lg border border-gray-200 p-0.5',
+    wrap: 'inline-flex border border-hairline p-0.5',
     button: 'px-3 py-1.5',
     pill: 'bg-ink',
-    on: 'text-white',
-    off: 'text-gray-600 hover:text-ink',
-    countOn: 'text-gray-300',
-    countOff: 'text-gray-400',
+    on: 'text-sheet',
+    off: 'text-muted hover:text-ink',
+    countOn: 'text-hairline',
+    countOff: 'text-muted',
   },
 }
 
@@ -38,13 +38,13 @@ export default function SegmentedControl({ options, value, onChange, label, vari
             type="button"
             aria-pressed={active}
             onClick={() => onChange(o.value)}
-            className={`relative isolate rounded-md text-[13px] font-medium transition-colors duration-150 motion-safe:active:scale-[0.98] ${v.button} ${active ? v.on : v.off}`}
+            className={`relative isolate text-[13px] transition-colors duration-150 motion-safe:active:scale-[0.98] ${v.button} ${active ? v.on : v.off}`}
           >
             {active && (
               <motion.span
                 layoutId={id}
                 transition={LAYOUT_TRANSITION}
-                className={`absolute inset-0 -z-10 rounded-md ${v.pill}`}
+                className={`absolute inset-0 -z-10 ${v.pill}`}
               />
             )}
             <span className="flex items-center gap-1.5">

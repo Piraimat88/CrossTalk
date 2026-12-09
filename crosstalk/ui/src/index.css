@@ -1,10 +1,35 @@
+@import "@fontsource/special-elite/400.css";
+@import "@fontsource/courier-prime/400.css";
+@import "@fontsource/courier-prime/700.css";
+@import "@fontsource/ibm-plex-sans/400.css";
+@import "@fontsource/ibm-plex-sans/500.css";
+@import "@fontsource/ibm-plex-sans/600.css";
+@import "@fontsource/ibm-plex-sans/700.css";
 @import "tailwindcss";
 
+/* "Detective dossier" theme: manila paper, case sheets, ink and rubber stamps. */
 @theme {
-  --color-ink: #111111;
+  --color-paper: #E9DDBF;
+  --color-sheet: #F6F0E0;
+  --color-ink: #2B2418;
+  --color-muted: #6B5B3A;
+  --color-hairline: #B9A77A;
+  --color-stamp-red: #B3261E;
+  --color-stamp-orange: #C2410C;
+  --color-stamp-green: #3F6B35;
   --color-brand: #FDE100;
-  --font-sans: "Inter", system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  /* Typewriter is only for page titles, case titles and stamps. Data uses font-mono. */
+  --font-typewriter: "Special Elite", "Courier Prime", ui-monospace, monospace;
+  --font-sans: "IBM Plex Sans", system-ui, sans-serif;
+  --font-mono: "Courier Prime", ui-monospace, monospace;
+
+  /* Paper has square corners and casts no soft shadow. */
+  --radius-xs: 1px;
+  --radius-sm: 1px;
+  --radius-md: 2px;
+  --radius-lg: 2px;
+  --radius-xl: 2px;
 
   --animate-pulse-ring: pulse-ring 2s cubic-bezier(0, 0, 0.2, 1) infinite;
 
@@ -12,7 +37,7 @@
 
   @keyframes new-row {
     from {
-      background-color: rgb(253 225 0 / 0.45);
+      background-color: rgb(253 225 0 / 0.55);
     }
     to {
       background-color: transparent;
@@ -33,10 +58,49 @@
 }
 
 @layer base {
-  /* Visible yellow focus ring for keyboard users only. */
+  /* Visible focus ring for keyboard users only. Ink on paper; yellow on the dark sidebar. */
   :focus-visible {
-    outline: 2px solid var(--color-brand);
+    outline: 2px solid var(--color-ink);
     outline-offset: 2px;
+  }
+  aside.cabinet :focus-visible {
+    outline-color: var(--color-brand);
+  }
+}
+
+@layer components {
+  /* Yellow highlighter stroke behind a piece of text. */
+  .marker {
+    background-image: linear-gradient(
+      101deg,
+      transparent 0.5%,
+      rgb(253 225 0 / 0.85) 2%,
+      rgb(253 225 0 / 0.7) 97%,
+      transparent 99%
+    );
+    box-decoration-break: clone;
+    padding: 0 0.3em;
+  }
+
+  /* Rubber stamp: set the colour with a text-* class, the border follows it. */
+  .stamp {
+    display: inline-block;
+    flex-shrink: 0;
+    border: 1.5px solid currentColor;
+    border-radius: 2px;
+    padding: 0.2em 0.45em 0.1em;
+    font-family: var(--font-typewriter);
+    font-size: 11px;
+    line-height: 1.2;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .stamp-large {
+    border-width: 3px;
+    border-style: double;
+    padding: 0.3em 0.6em 0.2em;
+    font-size: 16px;
   }
 }
 

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" fill="none">
+  <!-- Same shapes as src/components/Logo.jsx. The bubbles turn dark on a light tab bar. -->
+  <style>
+    .bubbles { stroke: #F6F0E0; }
+    @media (prefers-color-scheme: light) { .bubbles { stroke: #2B2418; } }
+  </style>
+  <g class="bubbles" stroke-width="2" stroke-linejoin="miter">
+    <path d="M3 4H25V19H11L6 24V19H3Z" />
+    <path d="M15 16H37V31H34V36L29 31H15Z" />
+  </g>
+  <circle cx="19" cy="18.5" r="7.5" fill="#2B2418" stroke="#FDE100" stroke-width="2.5" />
+  <path d="M24.5 24L30.5 30" stroke="#FDE100" stroke-width="4.5" />
+</svg>
