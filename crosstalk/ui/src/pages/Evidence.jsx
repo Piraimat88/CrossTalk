@@ -12,12 +12,11 @@ import { Skeleton, SkeletonRows } from '../components/Skeleton'
 import {
   caseLabel,
   evidenceTag,
-  formatDetected,
   formatSize,
-  formatTime,
   shortHash,
 } from '../data/selectors'
 import { DURATION, EASE, LAYOUT_TRANSITION, fadeProps, useRowMotion } from '../lib/motion'
+import { formatDetected, formatTime } from '../utils/formatTime'
 
 const NO_FILES = []
 
@@ -116,13 +115,16 @@ function FileBody({ file, content }) {
 
       <div className="max-h-[480px] min-h-0 flex-1 overflow-auto bg-[#FCF9F0] py-4 font-mono text-[13px] leading-6 xl:max-h-none">
         {text != null ? (
-          <div className="w-max min-w-full">
+          <div>
             {lines.map((line, i) => (
               <div key={i} className="flex">
                 <span className="w-14 shrink-0 select-none pr-4 text-right text-muted/70">
                   {i + 1}
                 </span>
-                <span className="whitespace-pre pr-7">{line || ' '}</span>
+                {/* Long lines wrap; the number stays level with the first row. */}
+                <span className="min-w-0 flex-1 whitespace-pre-wrap pr-7 [overflow-wrap:anywhere]">
+                  {line || ' '}
+                </span>
               </div>
             ))}
           </div>
@@ -268,7 +270,7 @@ export default function Evidence() {
                               </span>
                               <span className="mt-1.5 flex justify-between gap-2 font-mono text-xs text-muted">
                                 <span>{caseLabel(f.case_id)}</span>
-                                <span>{formatTime(f.captured_at)}</span>
+                                <span className="whitespace-nowrap tabular-nums">{formatTime(f.captured_at)}</span>
                               </span>
                               <span
                                 className="block truncate font-mono text-xs text-muted"

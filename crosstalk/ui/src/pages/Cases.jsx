@@ -16,8 +16,6 @@ import { Skeleton, SkeletonRows } from '../components/Skeleton'
 import StatusBadge from '../components/StatusBadge'
 import {
   caseLabel,
-  formatOpened,
-  formatShortTime,
   isCaseOpen,
 } from '../data/selectors'
 import { LAYOUT_TRANSITION, fadeProps, useRowMotion } from '../lib/motion'
@@ -25,6 +23,7 @@ import { shortenPaths } from '../lib/paths'
 import { useHoldScroll } from '../lib/useHoldScroll'
 import { useNewKeys } from '../lib/useNewKeys'
 import { useStickySelection } from '../lib/useStickySelection'
+import { formatOpened, formatShortTime } from '../utils/formatTime'
 
 const NO_CASES = []
 const firstOpenCase = (cases) => cases.find(isCaseOpen)
@@ -106,8 +105,10 @@ function CaseDetail({ item }) {
               {timeline.map((e, i) => {
                 const last = i === timeline.length - 1
                 return (
-                  <li key={e.event_id} className="grid grid-cols-[56px_24px_1fr] gap-x-2">
-                    <span className="pt-0.5 font-mono text-[13px] text-muted">{formatShortTime(e.time)}</span>
+                  <li key={e.event_id} className="grid grid-cols-[66px_24px_1fr] gap-x-2">
+                    <span className="whitespace-nowrap pt-0.5 text-right font-mono text-[13px] tabular-nums text-muted">
+                      {formatShortTime(e.time)}
+                    </span>
                     <span className="relative flex justify-center">
                       <span
                         className={`z-10 mt-1.5 h-2.5 w-2.5 rounded-full border ${
@@ -247,7 +248,7 @@ export default function Cases() {
                           <span className="mt-2.5 flex items-center gap-2">
                             <SeverityBadge severity={c.severity} />
                             <StatusBadge status={c.status} />
-                            <span className="ml-auto font-mono text-xs text-muted">
+                            <span className="ml-auto whitespace-nowrap font-mono text-xs tabular-nums text-muted">
                               {formatShortTime(c.created_at)}
                             </span>
                           </span>

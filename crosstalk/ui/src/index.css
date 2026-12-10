@@ -104,6 +104,46 @@
   }
 }
 
+/* Scrollbars: thin, square, ink on paper. Every scroll area picks these up. */
+:root {
+  --scroll-thumb: var(--color-hairline);
+  --scroll-thumb-hover: var(--color-muted);
+}
+/* Light, see-through paper on the dark sidebar: visible, without merging into the page. */
+aside.cabinet {
+  --scroll-thumb: rgb(233 221 191 / 0.4);
+  --scroll-thumb-hover: rgb(233 221 191 / 0.7);
+}
+
+/* Chrome, Edge and Safari. */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--scroll-thumb);
+  border-radius: 0;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--scroll-thumb-hover);
+}
+::-webkit-scrollbar-button {
+  display: none;
+}
+
+/* Firefox. Kept behind @supports because Chrome and Edge ignore all the ::-webkit-scrollbar
+   rules above on any element that has scrollbar-width or scrollbar-color set. */
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--scroll-thumb) transparent;
+  }
+}
+
 /* Inner scrolling panels (not the page box itself) keep their width when a scrollbar appears. */
 main > * :where(.overflow-y-auto, .overflow-auto) {
   scrollbar-gutter: stable;

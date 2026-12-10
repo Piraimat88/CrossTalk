@@ -9,7 +9,6 @@ import {
   MOCK_NOW,
 } from './mockData'
 
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 
 // The mock data is a snapshot taken at MOCK_NOW; "today" in the stats means that local day.
 const sameLocalDay = (a, b) => new Date(a).toDateString() === new Date(b).toDateString()
@@ -211,29 +210,6 @@ export function getAgentSummaries() {
 }
 
 // ---------- Formatting ----------
-
-// The database stores UTC times like '2026-12-03T12:38:18.620Z'. These show them in local time.
-const pad = (n) => String(n).padStart(2, '0')
-
-// -> 'HH:MM:SS'
-export const formatTime = (iso) => {
-  const d = new Date(iso)
-  return `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`
-}
-
-// -> 'HH:MM'
-export const formatShortTime = (iso) => formatTime(iso).slice(0, 5)
-
-const formatDate = (iso) => {
-  const d = new Date(iso)
-  return `${MONTHS[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`
-}
-
-// -> 'Nov 11, 2026 · 23:04:12'
-export const formatDetected = (iso) => `${formatDate(iso)} · ${formatTime(iso)}`
-
-// -> 'Nov 11, 2026 · 23:04'
-export const formatOpened = (iso) => `${formatDate(iso)} · ${formatShortTime(iso)}`
 
 // 612 -> '612 B', 2140 -> '2.1 KB'
 export const formatSize = (bytes) =>

@@ -20,7 +20,7 @@ export default function Sidebar() {
   const { data: navCounts } = useApi(getNavCounts, [], { poll: POLL_MS })
 
   return (
-    <aside className="cabinet flex w-[232px] shrink-0 flex-col bg-ink text-paper">
+    <aside className="cabinet flex w-[232px] shrink-0 flex-col overflow-y-auto bg-ink text-paper">
       <div className="flex items-center gap-2.5 px-4 py-5">
         <Logo />
         <span className="font-typewriter text-xl text-sheet">CrossTalk</span>
