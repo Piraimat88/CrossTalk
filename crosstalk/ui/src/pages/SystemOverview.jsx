@@ -10,7 +10,8 @@ import Panel from '../components/Panel'
 import SeverityBadge from '../components/SeverityBadge'
 import { Skeleton, SkeletonRows, StatCardSkeleton } from '../components/Skeleton'
 import StatCard from '../components/StatCard'
-import { caseLabel, formatShortTime, formatTime } from '../data/selectors'
+import { caseLabel } from '../data/selectors'
+import { formatShortTime, formatTime } from '../utils/formatTime'
 import { useItemMotion } from '../lib/motion'
 import { shortenPaths } from '../lib/paths'
 import { useNewKeys } from '../lib/useNewKeys'
@@ -85,7 +86,9 @@ export default function SystemOverview() {
                         >
                           {a.agents.join(', ')}
                         </span>
-                        <span className="w-16 font-mono text-muted">{formatShortTime(a.detected_at)}</span>
+                        <span className="w-20 shrink-0 whitespace-nowrap text-right font-mono text-[13px] tabular-nums text-muted">
+                          {formatShortTime(a.detected_at)}
+                        </span>
                         <span className="w-24 text-right">
                           <SeverityBadge severity={a.severity} />
                         </span>
@@ -116,7 +119,7 @@ export default function SystemOverview() {
                           {shortenPaths(c.title)}
                         </span>
                         <SeverityBadge severity={c.severity} />
-                        <span className="w-12 text-right font-mono text-muted">
+                        <span className="w-20 shrink-0 whitespace-nowrap text-right font-mono text-[13px] tabular-nums text-muted">
                           {formatShortTime(c.created_at)}
                         </span>
                       </Link>
@@ -150,7 +153,9 @@ export default function SystemOverview() {
                     <div className="min-w-0 flex-1 leading-snug">
                       <div className="truncate font-mono text-sm font-bold">{a.name}</div>
                       <div className="truncate font-sans text-xs text-muted" title={a.description}>
-                        {a.description} · active {formatShortTime(a.last_seen_at)}
+                        {[a.description, `active ${formatShortTime(a.last_seen_at)}`]
+                          .filter(Boolean)
+                          .join(' · ')}
                       </div>
                     </div>
                     <SeverityBadge

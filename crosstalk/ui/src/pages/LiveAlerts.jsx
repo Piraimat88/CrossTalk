@@ -20,8 +20,6 @@ import StatusBadge from '../components/StatusBadge'
 import {
   alertLabel,
   caseLabel,
-  formatDetected,
-  formatTime,
   getAgentsInvolved,
   getCriticalCount,
   isAlertOpen,
@@ -33,6 +31,7 @@ import { baseName, shortenPaths } from '../lib/paths'
 import { useHoldScroll } from '../lib/useHoldScroll'
 import { useNewKeys } from '../lib/useNewKeys'
 import { useStickySelection } from '../lib/useStickySelection'
+import { formatDetected, formatShortTime, formatTime } from '../utils/formatTime'
 
 const FILTERS = [
   { value: 'all', label: 'All' },
@@ -50,7 +49,7 @@ const METHOD_FILTERS = [
 const NO_ALERTS = []
 
 const COLS =
-  'grid grid-cols-[minmax(0,2.2fr)_minmax(0,1.5fr)_minmax(0,1.3fr)_66px_76px] items-center gap-2 px-4'
+  'grid grid-cols-[minmax(0,2.2fr)_minmax(0,1.5fr)_minmax(0,1.3fr)_96px_76px] items-center gap-2 px-4'
 
 function Field({ label, children }) {
   return (
@@ -298,7 +297,7 @@ export default function LiveAlerts() {
                   <span>Event</span>
                   <span>Agent</span>
                   <span>File</span>
-                  <span>Time</span>
+                  <span className="pr-2 text-right">Time</span>
                   <span>Severity</span>
                 </div>
 
@@ -361,7 +360,9 @@ export default function LiveAlerts() {
                           <span className="truncate font-mono text-xs" title={a.file}>
                             {baseName(a.file)}
                           </span>
-                          <span className="font-mono text-[13px]">{formatTime(a.detected_at)}</span>
+                          <span className="whitespace-nowrap pr-2 text-right font-mono text-[13px] tabular-nums">
+                            {formatTime(a.detected_at)}
+                          </span>
                           <span>
                             <SeverityBadge severity={a.severity} />
                           </span>
@@ -399,7 +400,7 @@ export default function LiveAlerts() {
                   <span>
                     Showing {visible.length} of {all.length} alerts
                   </span>
-                  <span>Updated {formatTime(all[0].detected_at).slice(0, 5)}</span>
+                  <span>Updated {formatShortTime(all[0].detected_at)}</span>
                 </>
               ) : (
                 <span>&nbsp;</span>
