@@ -14,6 +14,22 @@ source .venv/bin/activate      # Windows: .venv\Scripts\activate
 python -m pip install -r requirements-dev.txt
 ```
 
+## Presentation demo
+One command, one terminal. Do the setup above and run `npm install --prefix crosstalk/ui` once, then from the repo root with the venv active:
+```bash
+python -m demos.present
+```
+It **deletes the existing demo data**, starts the API and the UI, opens http://localhost:5173, and waits for you to press Enter before running the live demo. Press Ctrl+C to stop everything.
+
+| Option | What it does |
+| --- | --- |
+| `--pause 6` | Seconds between demo steps (default 4) |
+| `--no-browser` | Don't open the browser |
+| `--no-reset` | Keep the existing data |
+| `--seed` | Fallback: show made-up seed data instead of running the live demo |
+
+Server output goes to `data/logs/present_api.log` and `data/logs/present_ui.log`.
+
 ## Run the checks
 ```bash
 python -m pytest -q
