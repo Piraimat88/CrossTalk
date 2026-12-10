@@ -10,6 +10,7 @@ import { ArrowRightIcon } from '../components/Icons'
 import MethodBadge from '../components/MethodBadge'
 import NewFlash from '../components/NewFlash'
 import PageHeader from '../components/PageHeader'
+import ResponseLog from '../components/ResponseLog'
 import SegmentedControl from '../components/SegmentedControl'
 import SeverityBadge from '../components/SeverityBadge'
 import { Skeleton, SkeletonRows } from '../components/Skeleton'
@@ -125,6 +126,9 @@ function CaseDetail({ item }) {
                 )
               })}
             </ol>
+
+            <h3 className="mt-3 text-[11px] font-bold tracking-wider text-muted">RESPONSE</h3>
+            <ResponseLog entries={item.response ?? []} />
           </div>
 
           <footer className="flex shrink-0 items-center justify-between gap-4 border-t border-hairline px-7 py-4">

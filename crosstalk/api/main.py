@@ -2,7 +2,8 @@
 # Start it from the project root with:
 #     python -m uvicorn crosstalk.api.main:app --port 8000
 #
-# Every endpoint only reads. The SQL is in queries.py, the evidence files in evidence.py.
+# Every endpoint only reads. The SQL is in queries.py, the evidence files in evidence.py,
+# the quarantine list and journal in quarantine.py.
 
 import sqlite3
 from typing import Annotated, Literal
@@ -53,7 +54,7 @@ def overview(conn: Db):
     return queries.get_overview(conn)
 
 
-# Every agent with its status, description, last_seen_at and open alert count.
+# Every agent with its status, description, last_seen_at, open alert count and quarantine journal.
 @app.get("/api/agents")
 def agents(conn: Db):
     return queries.get_agents(conn)
@@ -85,7 +86,8 @@ StatusFilter = Literal["", "open", "in_review", "confirmed", "dismissed"]
 SeverityFilter = Literal["", "low", "medium", "high", "critical"]
 
 
-# Cases, newest first, each with agents and roles, timeline and evidence_count.
+# Cases, newest first, each with agents and roles, timeline, evidence_count and response
+# (the quarantine journal entries of its agents).
 @app.get("/api/cases")
 def cases(conn: Db, status: StatusFilter = "", severity: SeverityFilter = ""):
     return queries.get_cases(conn, status=status or None, severity=severity or None)

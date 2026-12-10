@@ -14,6 +14,8 @@ import json
 import re
 from datetime import UTC, datetime, time, timedelta
 
+from . import quarantine
+
 # Same order and wording as the UI (selectors.js).
 ROLE_ORDER = ["writer", "reader", "other"]
 SEVERITY_RANK = {"critical": 4, "high": 3, "medium": 2, "low": 1}
@@ -187,7 +189,8 @@ def get_alert(conn, detection_id):
 # ---------- Agents ----------
 
 # Each agent with its open alert count and the worst severity among them
-# ('normal' when there are none). Same as getAgentSummaries() in the UI.
+# ('normal' when there are none). Same as getAgentSummaries() in the UI, plus whether
+# the agent is quarantined and its entries in the quarantine journal.
 def get_agents(conn):
     stats = {
         row["agent_id"]: row
@@ -206,6 +209,8 @@ def get_agents(conn):
         )
     }
 
+    quarantined = quarantine.quarantined_agents()
+    journal = quarantine.journal_by_agent()
     summaries = []
     for agent in conn.execute("SELECT * FROM agents ORDER BY agent_id"):
         row = stats.get(agent["agent_id"])
@@ -215,6 +220,8 @@ def get_agents(conn):
             **dict(agent),
             "alerts": row["alerts"] if row else 0,
             "severity": worst if worst in SEVERITY_RANK else "normal",
+            "quarantined": agent["identifier"] in quarantined,
+            "quarantine_log": journal.get(agent["identifier"], []),
         })
     return summaries
 
@@ -250,6 +257,9 @@ def _build_cases(conn, case_rows):
         )
     }
 
+    quarantined = quarantine.quarantined_agents()
+    journal = quarantine.journal_by_agent()
+
     cases = []
     for case in case_rows:
         case_detections = detections.get(case["case_id"], [])
@@ -258,10 +268,25 @@ def _build_cases(conn, case_rows):
             key=lambda e: (e["occurred_at"], e["event_id"]),
         )
         members = [
-            {**agents[link["agent_id"]], "role": link["role"]}
+            {
+                **agents[link["agent_id"]],
+                "role": link["role"],
+                "quarantined": agents[link["agent_id"]]["identifier"] in quarantined,
+            }
             for link in case_agents.get(case["case_id"], [])
         ]
         members.sort(key=lambda agent: _rank(agent["role"]))
+
+        # The journal entries of the case's agents, in time order. An agent can have more
+        # than one role in a case, so each is taken once.
+        response = sorted(
+            (
+                {**entry, "agent": agent["name"]}
+                for agent in {m["agent_id"]: m for m in members}.values()
+                for entry in journal.get(agent["identifier"], [])
+            ),
+            key=lambda entry: entry["time"],
+        )
 
         methods = []
         for d in case_detections:
@@ -284,6 +309,7 @@ def _build_cases(conn, case_rows):
                 }
                 for e in case_events[:4]
             ],
+            "response": response,
         })
     return cases
 
