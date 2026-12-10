@@ -3,6 +3,7 @@ import { baseName, dirName } from '../lib/paths'
 import AgentMark from './AgentMark'
 import FilePath from './FilePath'
 import { FileIcon } from './Icons'
+import QuarantineStamp from './QuarantineStamp'
 
 // The columns have no grid gap (each pads itself), so a column's middle, where its pin is,
 // sits at a known percentage of the width. `pins` are those percentages, left to right.
@@ -63,6 +64,7 @@ function AgentCards({ agents }) {
                 <span className="block text-xs text-muted">{roleLabel(a.role)}</span>
               </span>
             </div>
+            {a.quarantined && <QuarantineStamp className="mt-2" />}
           </Card>
         </div>
       ))}

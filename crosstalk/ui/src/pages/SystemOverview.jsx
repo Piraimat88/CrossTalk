@@ -7,6 +7,7 @@ import ErrorState from '../components/ErrorState'
 import NewFlash from '../components/NewFlash'
 import PageHeader from '../components/PageHeader'
 import Panel from '../components/Panel'
+import QuarantineStamp from '../components/QuarantineStamp'
 import SeverityBadge from '../components/SeverityBadge'
 import { Skeleton, SkeletonRows, StatCardSkeleton } from '../components/Skeleton'
 import StatCard from '../components/StatCard'
@@ -151,9 +152,12 @@ export default function SystemOverview() {
                   >
                     <AgentMark name={a.name} size={34} />
                     <div className="min-w-0 flex-1 leading-snug">
-                      <div className="truncate font-mono text-sm font-bold">{a.name}</div>
+                      <div className="flex min-w-0 items-center gap-2">
+                        <span className="truncate font-mono text-sm font-bold">{a.name}</span>
+                        {a.quarantined && <QuarantineStamp />}
+                      </div>
                       <div className="truncate font-sans text-xs text-muted" title={a.description}>
-                        {[a.description, `active ${formatShortTime(a.last_seen_at)}`]
+                        {[a.description, `last seen ${formatShortTime(a.last_seen_at)}`]
                           .filter(Boolean)
                           .join(' · ')}
                       </div>

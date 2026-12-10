@@ -19,11 +19,11 @@ from crosstalk.database import connect
 CASE_FIELDS = {
     "case_id", "title", "severity", "status", "assigned_to", "resolution", "resolved_by",
     "resolved_at", "created_at", "updated_at",
-    "agents", "methods", "evidence_count", "file", "reason", "timeline",
+    "agents", "methods", "evidence_count", "file", "reason", "timeline", "response",
 }
 CASE_AGENT_FIELDS = {
     "agent_id", "name", "identifier", "description", "status", "first_seen_at", "last_seen_at",
-    "role",
+    "role", "quarantined",
 }
 DETECTION_FIELDS = {
     "detection_id", "case_id", "method", "score", "details", "allowlisted_by", "detected_at",

@@ -19,12 +19,12 @@ ALERT_FIELDS = {
 }
 AGENT_FIELDS = {
     "agent_id", "name", "identifier", "description", "status", "first_seen_at", "last_seen_at",
-    "alerts", "severity",
+    "alerts", "severity", "quarantined", "quarantine_log",
 }
 CASE_FIELDS = {
     "case_id", "title", "severity", "status", "assigned_to", "resolution", "resolved_by",
     "resolved_at", "created_at", "updated_at",
-    "agents", "methods", "evidence_count", "file", "reason", "timeline",
+    "agents", "methods", "evidence_count", "file", "reason", "timeline", "response",
 }
 
 
