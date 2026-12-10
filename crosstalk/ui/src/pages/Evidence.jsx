@@ -5,18 +5,18 @@ import { getCaseEvidence, getEvidenceContent, getEvidenceList } from '../api'
 import { useApi } from '../api/useApi'
 import AgentChip from '../components/AgentChip'
 import ErrorState from '../components/ErrorState'
-import { CheckIcon, CopyIcon, DownloadIcon, FileIcon } from '../components/Icons'
+import FilePath from '../components/FilePath'
+import { CheckIcon, CopyIcon, DownloadIcon } from '../components/Icons'
 import PageHeader from '../components/PageHeader'
 import { Skeleton, SkeletonRows } from '../components/Skeleton'
 import {
   caseLabel,
   evidenceTag,
-  formatDetected,
   formatSize,
-  formatTime,
   shortHash,
 } from '../data/selectors'
 import { DURATION, EASE, LAYOUT_TRANSITION, fadeProps, useRowMotion } from '../lib/motion'
+import { formatDetected, formatTime } from '../utils/formatTime'
 
 const NO_FILES = []
 
@@ -64,10 +64,10 @@ function FileBody({ file, content }) {
           </h2>
           <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px]">
             <AgentChip name={file.agent || 'Unknown agent'} />
-            <Link to={`/cases?id=${file.case_id}`} className="font-medium underline">
+            <Link to={`/cases?id=${file.case_id}`} className="font-mono font-bold underline">
               {caseLabel(file.case_id)}
             </Link>
-            <span className="text-gray-500">{formatDetected(file.captured_at)}</span>
+            <span className="font-mono text-muted">{formatDetected(file.captured_at)}</span>
           </div>
         </div>
         <div className="flex shrink-0 gap-2">
@@ -75,7 +75,7 @@ function FileBody({ file, content }) {
             type="button"
             onClick={copy}
             disabled={text == null}
-            className="flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-3.5 py-2 text-[13px] font-semibold transition-[background-color,transform] duration-150 ease-out hover:bg-gray-50 motion-safe:active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40"
+            className="flex items-center gap-2 rounded border border-hairline px-3.5 py-2 text-[13px] font-semibold transition-[background-color,transform] duration-150 ease-out hover:bg-paper motion-safe:active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40"
           >
             <span className="relative flex h-[15px] w-[15px] items-center justify-center">
               <AnimatePresence mode="wait" initial={false}>
@@ -87,7 +87,7 @@ function FileBody({ file, content }) {
                   transition={{ duration: DURATION.fast / 1.5, ease: EASE }}
                   className="flex"
                 >
-                  {copied ? <CheckIcon className="text-green-600" /> : <CopyIcon />}
+                  {copied ? <CheckIcon className="text-stamp-green" /> : <CopyIcon />}
                 </motion.span>
               </AnimatePresence>
             </span>
@@ -97,33 +97,34 @@ function FileBody({ file, content }) {
             type="button"
             onClick={download}
             disabled={text == null}
-            className="flex items-center gap-2 rounded-lg bg-ink px-3.5 py-2 text-[13px] font-semibold text-white transition-[background-color,transform] duration-150 ease-out hover:bg-black motion-safe:active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-ink"
+            className="flex items-center gap-2 rounded bg-ink px-3.5 py-2 text-[13px] font-semibold text-sheet transition-[background-color,transform] duration-150 ease-out hover:bg-black motion-safe:active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-ink"
           >
             <DownloadIcon className="text-brand" /> Download
           </button>
         </div>
       </div>
 
-      <div className="flex shrink-0 items-center gap-3 border-y border-gray-100 bg-gray-50 px-7 py-2.5 text-xs">
-        <span className="text-gray-500">Path</span>
-        <span className="min-w-0 flex-1 truncate font-mono" title={file.path}>
-          {file.path}
-        </span>
-        <span className="shrink-0 text-gray-500">SHA-256</span>
+      <div className="flex shrink-0 items-center gap-3 border-y border-hairline bg-paper px-7 py-2.5 text-xs">
+        <span className="text-muted">Path</span>
+        <FilePath path={file.path} className="flex-1" />
+        <span className="shrink-0 text-muted">SHA-256</span>
         <span className="shrink-0 font-mono" title={file.sha256}>
           {shortHash(file.sha256)}
         </span>
       </div>
 
-      <div className="max-h-[480px] min-h-0 flex-1 overflow-auto py-4 font-mono text-[13px] leading-6 xl:max-h-none">
+      <div className="max-h-[480px] min-h-0 flex-1 overflow-auto bg-[#FCF9F0] py-4 font-mono text-[13px] leading-6 xl:max-h-none">
         {text != null ? (
-          <div className="w-max min-w-full">
+          <div>
             {lines.map((line, i) => (
               <div key={i} className="flex">
-                <span className="w-14 shrink-0 select-none pr-4 text-right text-gray-400">
+                <span className="w-14 shrink-0 select-none pr-4 text-right text-muted/70">
                   {i + 1}
                 </span>
-                <span className="whitespace-pre pr-7">{line || ' '}</span>
+                {/* Long lines wrap; the number stays level with the first row. */}
+                <span className="min-w-0 flex-1 whitespace-pre-wrap pr-7 [overflow-wrap:anywhere]">
+                  {line || ' '}
+                </span>
               </div>
             ))}
           </div>
@@ -143,13 +144,13 @@ function FileBody({ file, content }) {
         )}
       </div>
 
-      <footer className="flex shrink-0 items-center justify-between gap-4 border-t border-gray-100 px-7 py-3 text-xs text-gray-500">
+      <footer className="flex shrink-0 items-center justify-between gap-4 border-t border-hairline px-7 py-3 font-mono text-xs text-muted">
         <span>
           {text != null ? `${lines.length} lines · ` : ''}
           {formatSize(loaded?.size ?? file.size_bytes)}
         </span>
         {loaded?.truncated && (
-          <span className="rounded bg-amber-50 px-2 py-0.5 font-semibold text-amber-800">
+          <span className="border border-stamp-orange px-2 py-0.5 font-bold text-stamp-orange">
             Preview truncated · Copy and Download include only the part shown
           </span>
         )}
@@ -160,7 +161,7 @@ function FileBody({ file, content }) {
 
 function FilePreview({ file, content }) {
   return (
-    <article className="flex min-h-0 min-w-0 flex-col overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
+    <article className="flex min-h-0 min-w-0 flex-col overflow-hidden border border-hairline bg-sheet">
       <AnimatePresence mode="wait" initial={false}>
         <motion.div key={file.evidence_id} {...fadeProps} className="flex min-h-0 flex-1 flex-col">
           <FileBody file={file} content={content} />
@@ -187,6 +188,11 @@ export default function Evidence() {
   // The file body is a second request, made once a file is selected.
   const content = useApi(selectedId ? () => getEvidenceContent(selectedId) : null, [selectedId])
 
+  const caseCount = new Set(visible.map((f) => f.case_id)).size
+  const facts = data
+    ? `${visible.length} ${visible.length === 1 ? 'file' : 'files'} · ${caseCount} ${caseCount === 1 ? 'case' : 'cases'}`
+    : ''
+
   const select = (id) => {
     const next = new URLSearchParams(params)
     next.set('id', id)
@@ -195,15 +201,15 @@ export default function Evidence() {
 
   return (
     <div className="flex min-h-full flex-col xl:h-full">
-      <PageHeader title="Evidence" subtitle="Files and logs captured for each case." />
+      <PageHeader title="Evidence" subtitle={facts} />
 
       <div className="grid min-h-0 flex-1 grid-cols-1 gap-6 px-8 py-6 xl:grid-cols-[minmax(0,35fr)_minmax(0,65fr)]">
-        <section className="flex max-h-[480px] min-h-0 min-w-0 flex-col overflow-hidden rounded-xl border border-gray-200 bg-white xl:max-h-none">
+        <section className="flex max-h-[480px] min-h-0 min-w-0 flex-col overflow-hidden border border-hairline bg-sheet xl:max-h-none">
           <header className="flex shrink-0 items-center justify-between gap-3 px-5 py-4">
-            <h2 className="truncate text-[15px] font-semibold">
+            <h2 className="truncate text-[13px] font-bold uppercase tracking-wider">
               {caseId ? `Files for ${caseLabel(caseId)}` : 'All files'}
             </h2>
-            <span className="flex shrink-0 items-center gap-3 text-xs text-gray-500">
+            <span className="flex shrink-0 items-center gap-3 text-xs text-muted">
               {data && `${visible.length} ${visible.length === 1 ? 'file' : 'files'}`}
               {caseId && (
                 <Link to="/evidence" className="font-semibold text-ink underline">
@@ -213,10 +219,10 @@ export default function Evidence() {
             </span>
           </header>
 
-          <div className="min-h-0 flex-1 overflow-y-auto border-t border-gray-100">
+          <div className="min-h-0 flex-1 overflow-y-auto border-t border-hairline">
             {!data && loading && (
               <SkeletonRows count={6} className="flex items-center gap-3 px-5 py-3">
-                <Skeleton className="h-10 w-10 shrink-0 rounded-lg" />
+                <Skeleton className="h-10 w-10 shrink-0" />
                 <span className="block min-w-0 flex-1">
                   <Skeleton className="h-4 w-2/3" />
                   <Skeleton className="mt-2 h-3 w-1/2" />
@@ -224,51 +230,54 @@ export default function Evidence() {
               </SkeletonRows>
             )}
             {!data && !loading && error && <ErrorState what="evidence" onRetry={retry} />}
-            <ul className="relative">
+            <ul className="relative space-y-2.5 p-3">
               <AnimatePresence mode="popLayout">
                 {visible.map((f, i) => {
                   const active = f.evidence_id === selected.evidence_id
                   return (
-                    <motion.li
-                      key={f.evidence_id}
-                      {...row(i)}
-                      className="relative isolate border-b border-gray-100"
-                    >
+                    <motion.li key={f.evidence_id} {...row(i)} className="relative">
                       <button
                         type="button"
                         aria-current={active ? 'true' : undefined}
                         onClick={() => select(f.evidence_id)}
-                        className={`flex w-full items-center gap-3 px-5 py-3 text-left transition-colors duration-150 focus-visible:-outline-offset-2 ${
-                          active ? '' : 'hover:bg-gray-50'
-                        }`}
+                        className="group block w-full text-left focus-visible:-outline-offset-2"
                       >
-                        {active && (
-                          <motion.span
-                            layoutId="evidence-selected-row"
-                            transition={LAYOUT_TRANSITION}
-                            className="absolute inset-0 -z-10 bg-[#FFFCE8] shadow-[inset_3px_0_0_var(--color-brand)]"
-                          />
-                        )}
-                        <span
-                          className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg transition-colors duration-150 ${
-                            active ? 'bg-ink text-brand' : 'bg-gray-100 text-gray-500'
-                          }`}
-                        >
-                          <FileIcon />
-                        </span>
-                        <span className="min-w-0 flex-1">
-                          <span
-                            className="block truncate font-mono text-[13px] font-semibold"
-                            title={f.name}
-                          >
-                            {f.name}
-                          </span>
-                          <span className="mt-1 flex items-center gap-2 text-xs text-gray-500">
-                            <span className="rounded bg-gray-100 px-1.5 py-0.5 text-[10px] font-bold text-gray-700">
-                              {evidenceTag(f.kind)}
-                            </span>
-                            <span className="truncate">
-                              {caseLabel(f.case_id)} · {formatTime(f.captured_at)}
+                        {/* An evidence tag: clipped corners on the left and a punched hole. */}
+                        <span className={`block p-px [clip-path:polygon(14px_0,100%_0,100%_100%,14px_100%,0_calc(100%-14px),0_14px)] ${active ? 'bg-ink' : 'bg-hairline'}`}>
+                          <span className="relative isolate flex gap-3 bg-sheet py-2.5 pl-3 pr-3.5 [clip-path:polygon(14px_0,100%_0,100%_100%,14px_100%,0_calc(100%-14px),0_14px)]">
+                            {active ? (
+                              <motion.span
+                                layoutId="evidence-selected-row"
+                                transition={LAYOUT_TRANSITION}
+                                className="absolute inset-0 -z-10 bg-brand/45"
+                              />
+                            ) : (
+                              <span className="absolute inset-0 -z-10 group-hover:bg-paper/60" />
+                            )}
+                            <span
+                              aria-hidden="true"
+                              className="h-3 w-3 shrink-0 self-center rounded-full border border-muted bg-paper"
+                            />
+                            <span className="min-w-0 flex-1">
+                              <span className="flex items-center gap-2">
+                                <span className="stamp text-muted">{evidenceTag(f.kind)}</span>
+                                <span
+                                  className="truncate font-mono text-[13px] font-bold"
+                                  title={f.name}
+                                >
+                                  {f.name}
+                                </span>
+                              </span>
+                              <span className="mt-1.5 flex justify-between gap-2 font-mono text-xs text-muted">
+                                <span>{caseLabel(f.case_id)}</span>
+                                <span className="whitespace-nowrap tabular-nums">{formatTime(f.captured_at)}</span>
+                              </span>
+                              <span
+                                className="block truncate font-mono text-xs text-muted"
+                                title={f.sha256}
+                              >
+                                SHA-256 {shortHash(f.sha256)}
+                              </span>
                             </span>
                           </span>
                         </span>
@@ -279,7 +288,7 @@ export default function Evidence() {
               </AnimatePresence>
             </ul>
             {data && visible.length === 0 && (
-              <motion.p {...fadeProps} className="px-5 py-12 text-center text-sm text-gray-500">
+              <motion.p {...fadeProps} className="px-5 py-12 text-center text-sm text-muted">
                 No evidence files for this case.
               </motion.p>
             )}
@@ -289,7 +298,7 @@ export default function Evidence() {
         {selected ? (
           <FilePreview file={selected} content={content} />
         ) : (
-          <div className="flex min-h-[320px] items-center justify-center rounded-xl border border-gray-200 bg-white text-sm text-gray-500">
+          <div className="flex min-h-[320px] items-center justify-center border border-hairline bg-sheet text-sm text-muted">
             {loading ? <Skeleton className="h-4 w-40" /> : 'Select a file to preview it.'}
           </div>
         )}

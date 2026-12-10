@@ -8,6 +8,7 @@ from crosstalk.detection.records import DETECTIONS_LOG
 
 CASES_DIR = Path("data/cases")
 COUNTER = CASES_DIR / "next_id.txt"
+EVIDENCE_DIR = Path("data/evidence")
 
 
 def next_case_id() -> int:
@@ -63,10 +64,10 @@ def create_case(detection: dict[str, Any]) -> dict[str, Any]:
         "status": "open",
         "type": detection["type"],  # "provenance" / "canary" / "filename"
         "agents": agent_roles(detection),
-        "file": detection["file_path"],
+        "file_path": detection["file_path"],
         "score": detection_score(detection),
         "created_at": datetime.now(UTC).isoformat(),
-        "evidence_path": f"data/evidence/{display_id(case_id)}/",
+        "evidence_path": f"{(EVIDENCE_DIR / display_id(case_id)).as_posix()}/",
         "detection": detection,
     }
 

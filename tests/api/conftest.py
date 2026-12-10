@@ -1,8 +1,16 @@
 import pytest
 from fastapi.testclient import TestClient
 
+from crosstalk.api import quarantine
 from crosstalk.api.main import app
 from crosstalk.database import connect, init_db, seed_demo
+
+
+# No test reads the real quarantine files in data/.
+@pytest.fixture(autouse=True)
+def quarantine_files(tmp_path, monkeypatch):
+    monkeypatch.setattr(quarantine, "QUARANTINE_FILE", tmp_path / "quarantine.json")
+    monkeypatch.setattr(quarantine, "QUARANTINE_LOG", tmp_path / "quarantine.jsonl")
 
 
 # A new database in a temporary folder, empty: used instead of data/db/crossTalk.db.

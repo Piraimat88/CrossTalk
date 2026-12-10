@@ -1,6 +1,6 @@
 """Reset everything the demos create, so the next run starts fresh.
 
-Run from anywhere inside the repo: python3 clean_demo.py
+Run from anywhere inside the repo: python3 demos.clean_demo.py
 """
 
 import os
